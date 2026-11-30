@@ -4,7 +4,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 interface BudgetCategoryCardProps {
-  id?: string;
   icon?: keyof typeof Ionicons.glyphMap;
   title?: string;
   spentAmount?: number;
@@ -16,7 +15,6 @@ interface BudgetCategoryCardProps {
 }
 
 export default function ListBudget({
-  id,
   icon,
   title = "Alimentation",
   spentAmount = 320000,
@@ -33,7 +31,6 @@ export default function ListBudget({
       style={styles.card}
       activeOpacity={0.75}
       onPress={onPress}
-      key={id}
     >
       {/* Icône ronde à gauche */}
       <View style={[styles.iconCircle, { backgroundColor: accentColor }]}>

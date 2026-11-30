@@ -1,6 +1,6 @@
 import { FieldsColors, FontSizes } from "@/constants/theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
 interface ExpenseSummaryCardProps {
@@ -8,6 +8,7 @@ interface ExpenseSummaryCardProps {
   budgetAmount?: number;
   percentage?: number;
   currency?: string;
+  style?: StyleProp<ViewStyle>;
 }
 
 const formatAriary = (value: number, currency = "Ar"): string => {
@@ -22,6 +23,7 @@ export default function BudgetSumary({
   budgetAmount = 1500000,
   percentage = 65,
   currency = "Ar",
+  style,
 }: ExpenseSummaryCardProps) {
   const clampedPercentage = Math.max(0, Math.min(100, percentage));
 
@@ -34,7 +36,7 @@ export default function BudgetSumary({
     circumference - (clampedPercentage / 100) * circumference;
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, style]}>
       {/* Icône portefeuille à gauche */}
       <View style={styles.iconBadge}>
         <MaterialCommunityIcons

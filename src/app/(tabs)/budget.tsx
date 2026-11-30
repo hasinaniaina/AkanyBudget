@@ -33,6 +33,8 @@ export default function BudgetsScreen() {
     currentPeriodConcerne,
   );
 
+  const [showAllList, setShowAllList] = useState<boolean>(false);
+
   const prevPeriodConcern = () => {
     const periodConcernSplited = periodConcerne.split(" ");
     const monthConcern = periodConcernSplited[0];
@@ -85,12 +87,17 @@ export default function BudgetsScreen() {
         }
       });
 
-      setUserBudgets(userBudgets.slice(0, 10));
+      const userBudgetsToSlice = userBudgets;
+
+      setUserBudgets(
+        showAllList ? userBudgets : userBudgetsToSlice.slice(0, 5),
+      );
+
       setTotalAmount(totalAmount);
       setSpentAmount(0);
       const percentage = totalAmount ? (spentAmount * 100) / totalAmount : 0;
       setPercentage(percentage);
-    }, [periodConcerne]),
+    }, [periodConcerne, showAllList]),
   );
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
@@ -150,16 +157,21 @@ export default function BudgetsScreen() {
         spentAmount={spentAmount}
         budgetAmount={totalAmount}
         percentage={percentage}
+        style={showAllList && { display: "none" }}
       />
 
       {/* 5. SECTION : PAR CATÉGORIE */}
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Par catégorie</Text>
-        <TouchableOpacity activeOpacity={0.7}>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={() => setShowAllList(!showAllList)}
+          style={!showAllList && { display: "none" }}
+        >
           <Text style={styles.seeAllText}>
-            Voir toutes les catégories
+            Reduire les catégories
             <Ionicons
-              name="chevron-down"
+              name="chevron-up"
               size={FontSizes.small}
               color="#64748B"
             />
@@ -177,7 +189,7 @@ export default function BudgetsScreen() {
           <View style={styles.categoriesList}>
             {userBudgets.map((budget) => (
               <ListBudget
-                id={budget.id}
+                key={budget.id}
                 icon={budget.icon}
                 title={budget.label}
                 budgetAmount={
@@ -191,6 +203,20 @@ export default function BudgetsScreen() {
                 accentColor={budget.icon_background_color}
               />
             ))}
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => setShowAllList(!showAllList)}
+              style={[{ marginTop: 20 }, showAllList && { display: "none" }]}
+            >
+              <Text style={[styles.seeAllText, { textAlign: "center" }]}>
+                Voir toutes les catégories
+                <Ionicons
+                  name="chevron-down"
+                  size={FontSizes.small}
+                  color="#64748B"
+                />
+              </Text>
+            </TouchableOpacity>
           </View>
 
           {/* 6. BOUTON BAS DE PAGE */}
