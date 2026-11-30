@@ -49,7 +49,7 @@ export default function SourceRevenu() {
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.7}
-          onPress={() => router.back()}
+          onPress={() => router.push("/(tabs)/plus")}
         >
           <Ionicons name="chevron-back" size={22} color={FieldsColors.green} />
         </TouchableOpacity>
