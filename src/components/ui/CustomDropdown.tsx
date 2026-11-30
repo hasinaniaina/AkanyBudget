@@ -1,3 +1,4 @@
+import { Budget } from "@/models/budget";
 import { Ionicons } from "@expo/vector-icons";
 import {
   ScrollView,
@@ -16,8 +17,8 @@ interface CustomDropdownProps {
   options?: string[];
   isOpen: boolean;
   setIsOpen: () => void;
-  selectedValue: string;
-  onSelect: (value: string) => void;
+  selectedValue: Budget;
+  onSelect: (value: Budget) => void;
 }
 
 export default function CustomDropdown({
@@ -28,7 +29,7 @@ export default function CustomDropdown({
   onSelect,
 }: CustomDropdownProps) {
   const handleSelect = (item: string) => {
-    onSelect(item);
+    onSelect({ ...selectedValue, unit: item });
     setIsOpen(); // Ferme le dropdown après la sélection
   };
 
@@ -39,7 +40,7 @@ export default function CustomDropdown({
         <View style={styles.dropdownListContainer}>
           <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
             {options.map((item, index) => {
-              const isSelected = selectedValue === item;
+              const isSelected = selectedValue.unit === item;
               return (
                 <TouchableOpacity
                   key={index}

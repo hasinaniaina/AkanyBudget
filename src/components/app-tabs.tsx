@@ -62,6 +62,17 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="(budget)/detailCategorie"
+        options={{
+          headerShown: false,
+          title: "Détail de la catégorie",
+          href: null,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="(budget)/nouvelleCategorie"
         options={{
           headerShown: false,

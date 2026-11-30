@@ -70,6 +70,15 @@ export default function BudgetsScreen() {
     setPeriodConcerne(newMonthConcern + " " + yearConcern);
   };
 
+  const goDetailCategorie = (budget: Budget) => {
+    router.push({
+      pathname: "/(tabs)/(budget)/detailCategorie",
+      params: {
+        budgetParam: JSON.stringify(budget),
+      },
+    });
+  };
+
   useFocusEffect(
     useCallback(() => {
       const budgets = getAllBudgetCurrentUser();
@@ -201,6 +210,7 @@ export default function BudgetsScreen() {
                 percentage={0}
                 currency="Ar"
                 accentColor={budget.icon_background_color}
+                onPress={() => goDetailCategorie(budget)}
               />
             ))}
             <TouchableOpacity

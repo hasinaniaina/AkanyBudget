@@ -2,7 +2,7 @@ import { FieldsColors, FontSizes } from "@/constants/theme";
 import { Budget } from "@/models/budget";
 import { daysInThisMonth } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -24,14 +24,6 @@ export default function CalculAutomatique({
 
   const [isUnitOpen, setIsUnitOpen] = useState(false);
   const options = ["Nombre", "Jour", "Mois"];
-
-  useEffect(() => {
-    setBudget({
-      ...budget,
-      unit: selectedUnit,
-      number: selectedUnit == "Mois" ? String(daysThisMonth) : "0",
-    });
-  }, [selectedUnit]);
   return (
     <>
       <View style={styles.inputGroupAutomaticSection}>
@@ -61,10 +53,10 @@ export default function CalculAutomatique({
             <Text
               style={[
                 styles.selectText,
-                !selectedUnit && styles.placeholderText,
+                !budget.unit && styles.placeholderText,
               ]}
             >
-              {selectedUnit}
+              {budget.unit}
             </Text>
             <Ionicons
               name={isUnitOpen ? "chevron-up" : "chevron-down"}
@@ -74,10 +66,10 @@ export default function CalculAutomatique({
           </TouchableOpacity>
           <CustomDropdown
             options={options}
-            selectedValue={budget.unit}
+            selectedValue={budget}
             isOpen={isUnitOpen}
             setIsOpen={() => setIsUnitOpen(!isUnitOpen)}
-            onSelect={setSelectedUnit}
+            onSelect={setBudget}
           />
         </View>
       </View>
@@ -85,12 +77,15 @@ export default function CalculAutomatique({
         <Text style={styles.label}>Nombre</Text>
         <TextInput
           style={styles.textInput}
-          value={budget.number}
+          value={budget.unit == "Mois" ? "30" : budget.number}
           placeholder="15"
           keyboardType="numeric"
           placeholderTextColor="#9CA3AF"
           onChangeText={(nombre) => {
-            setBudget({ ...budget, number: nombre });
+            setBudget({
+              ...budget,
+              number: budget.unit == "Mois" ? "30" : nombre,
+            });
           }}
         />
       </View>

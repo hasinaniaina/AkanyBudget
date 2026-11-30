@@ -5,12 +5,12 @@ import MonthYearPicker from "@/components/ui/monthYearPicker";
 import { DEFAULT_MONTHS_FR } from "@/constants/month";
 import { FieldsColors, FontSizes, PaddingBottom } from "@/constants/theme";
 import { Budget } from "@/models/budget";
-import { insertBudget } from "@/services/budget";
+import { insertBudget, updateBudget } from "@/services/budget";
 import { generateId, parseBoolean } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import * as SecureStore from "expo-secure-store";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -49,26 +49,38 @@ let budget_tmp: Budget = {
 };
 
 export default function CategoryFormScreen() {
+  const { budgetParam } = useLocalSearchParams();
+
+  const parsedBudget: Budget | undefined = React.useMemo(() => {
+    if (!budgetParam) return undefined;
+    try {
+      return JSON.parse(budgetParam as string) as Budget;
+    } catch {
+      return undefined;
+    }
+  }, [budgetParam]);
+
   const idUserConnected = SecureStore.getItem("logged_user_id");
 
   const now = new Date();
 
-  const [budget, setBudget] = useState<Budget>(budget_tmp);
+  const [budget, setBudget] = useState<Budget>(
+    parsedBudget && parsedBudget.id !== "" ? parsedBudget : budget_tmp,
+  );
+
   const [selectedColor, setSelectedColor] = useState("#0A7B3E");
   const [isOpen, setIsOpen] = useState(false);
   const [isStatutActive, setIsStatutActive] = useState(budget.status);
 
   const [isDateYearPickerOpen, setIsDateYearPickerOpen] =
     useState<boolean>(false);
+
   const currentPeriodConcerne =
     DEFAULT_MONTHS_FR[now.getMonth()] + " " + now.getFullYear();
-  const [periodConcerne, setPeriodConcerne] = useState<string>(
-    currentPeriodConcerne,
-  );
 
-  useEffect(() => {
-    setBudget({ ...budget, period: periodConcerne });
-  }, []);
+  const [periodConcerne, setPeriodConcerne] = useState<string>(
+    budget.period || currentPeriodConcerne,
+  );
 
   const saveBudget = () => {
     budget.id_user = idUserConnected!;
@@ -82,8 +94,10 @@ export default function CategoryFormScreen() {
         Toast.show({
           type: "success",
           text1: "Insertion réussi",
-          text2: "L'insertion de la source à été réussi.",
+          text2: "L'insertion de la catégorie à été réussi.",
         });
+
+        setBudget(budget_tmp);
       } else {
         Toast.show({
           type: "error",
@@ -100,6 +114,47 @@ export default function CategoryFormScreen() {
     }
   };
 
+  const modifyBudget = () => {
+    if (budget.label != "") {
+      const isInserted = updateBudget(budget);
+
+      if (isInserted) {
+        Toast.show({
+          type: "success",
+          text1: "Édition réussi",
+          text2: "la modification de la catégorie à été réussi.",
+        });
+        setBudget(budget_tmp);
+        setTimeout(() => {
+          router.push({
+            pathname: "/(tabs)/(budget)/detailCategorie",
+            params: {
+              budgetParam: JSON.stringify(budget),
+            },
+          });
+        }, 500);
+      } else {
+        Toast.show({
+          type: "error",
+          text1: "Édition Invalide",
+          text2: "Problème de modification de la Source.",
+        });
+      }
+    } else {
+      Toast.show({
+        type: "error",
+        text1: "Édition Invalide",
+        text2: "Tout les champs doivent être rempli.",
+      });
+    }
+  };
+
+  useEffect(() => {
+    const nextBudget =
+      parsedBudget && parsedBudget.id !== "" ? parsedBudget : budget_tmp;
+    setBudget(nextBudget);
+  }, [parsedBudget]);
+
   useEffect(() => {
     setBudget({
       ...budget,
@@ -115,11 +170,18 @@ export default function CategoryFormScreen() {
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.7}
-          onPress={() => router.push("/(tabs)/budget")}
+          onPress={() => {
+            setBudget(budget_tmp);
+            router.push("/(tabs)/budget");
+          }}
         >
           <Ionicons name="chevron-back" size={20} color={FieldsColors.green} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Nouvelle catégorie</Text>
+        {budget.id != "" ? (
+          <Text style={styles.headerTitle}>Modification de la catégorie</Text>
+        ) : (
+          <Text style={styles.headerTitle}>Nouvelle catégorie</Text>
+        )}
         <View style={{ width: 20 }} />
       </View>
 
@@ -337,15 +399,27 @@ export default function CategoryFormScreen() {
           />
         </View>
         {/* 7. BOUTON DE VALIDATION EN BAS */}
-        <TouchableOpacity
-          style={styles.submitButton}
-          activeOpacity={0.85}
-          onPress={() => {
-            saveBudget();
-          }}
-        >
-          <Text style={styles.submitButtonText}>Enregistrer</Text>
-        </TouchableOpacity>
+        {budget.id != "" ? (
+          <TouchableOpacity
+            style={styles.submitButton}
+            activeOpacity={0.85}
+            onPress={() => {
+              modifyBudget();
+            }}
+          >
+            <Text style={styles.submitButtonText}>Modifier</Text>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            style={styles.submitButton}
+            activeOpacity={0.85}
+            onPress={() => {
+              saveBudget();
+            }}
+          >
+            <Text style={styles.submitButtonText}>Enregistrer</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -368,6 +442,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: 20,
+    paddingTop: 10,
   },
   backButton: {
     padding: 4,

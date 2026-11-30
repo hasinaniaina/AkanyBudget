@@ -17,10 +17,10 @@ export function insertBudget(budget: Budget): boolean {
       budget.label,
       budget.icon_background_color,
       String(budget.icon),
-      budget.monthly_amount,
-      budget.unit_amount,
+      String(budget.monthly_amount),
+      String(budget.unit_amount),
       budget.unit,
-      budget.number,
+      String(budget.number),
       String(budget.status),
       budget.period,
       budget.limit_type,
@@ -45,5 +45,34 @@ export function getAllBudget(): Budget[] {
   } catch (error) {
     console.error("Erreur lors de la récupération des utilisateurs :", error);
     return [];
+  }
+}
+export function updateBudget(budget: Budget): boolean {
+  try {
+    const statement = db.prepareSync(
+      `UPDATE budget SET label = ?, icon_background_color = ?, icon = ?
+      , monthly_amount = ?, unit_amount = ?, unit = ?, number = ?, status = ?,  
+      period = ?, limit_type = ?
+      WHERE id = ?;`,
+    );
+    const result = statement.executeSync([
+      budget.label,
+      budget.icon_background_color,
+      budget.icon,
+      String(budget.monthly_amount),
+      String(budget.unit_amount),
+      budget.unit,
+      String(budget.number),
+      String(budget.status),
+      budget.period,
+      budget.limit_type,
+      budget.id!,
+    ]);
+    statement.finalizeSync();
+
+    return result.changes > 0;
+  } catch (error) {
+    console.error("Erreur lors de la mise à jour de la categorie:", error);
+    return false;
   }
 }
