@@ -21,6 +21,15 @@ export function initDatabase() {
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
       );
 
+      CREATE TABLE IF NOT EXISTS compte (
+        id TEXT PRIMARY KEY NOT NULL,
+        id_user TEXT NOT NULL,
+        name TEXT NOT NULL,
+        amount TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (id_user) REFERENCES user(id)
+      );
+
       CREATE TABLE IF NOT EXISTS budget (
         id TEXT PRIMARY KEY NOT NULL,
         id_user TEXT NOT NULL,
@@ -84,6 +93,8 @@ export function deleteDatabase() {
     db.execSync("DROP TABLE IF EXISTS budget;");
     db.execSync("DROP TABLE IF EXISTS source;");
     db.execSync("DROP TABLE IF EXISTS operation;");
+    db.execSync("DROP TABLE IF EXISTS compte;");
+    db.execSync("DROP TABLE IF EXISTS compte_amount;");
     console.log("Base de données supprimée avec succès.");
   } catch (error) {
     console.error(

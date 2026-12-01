@@ -24,6 +24,19 @@ export default function AccountsScreen() {
           <Ionicons name="chevron-back" size={24} color={FieldsColors.green} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Mes Comptes</Text>
+        <TouchableOpacity
+          style={styles.addButtonContainer}
+          onPress={() => router.push("/(tabs)/(dashboard)/modifyCompte")}
+        >
+          <TouchableOpacity style={styles.addButton} activeOpacity={0.8}>
+            <Ionicons
+              name="pencil-sharp"
+              size={FontSizes.small}
+              color="#FFFFFF"
+            />
+          </TouchableOpacity>
+          <Text style={styles.addText}>Modifier</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Sélecteur d'onglets (Vue d'ensemble / Historique) */}
@@ -80,7 +93,31 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: 16,
+  },
+
+  addButton: {
+    width: 20,
+    height: 20,
+    borderRadius: 17,
+    backgroundColor: "#0A5C36", // Vert principal AkanyBudget
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#0A5C36",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  addButtonContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  addText: {
+    marginLeft: 10,
+    color: FieldsColors.green,
+    fontWeight: "500",
   },
   backButton: {
     marginRight: 8,
