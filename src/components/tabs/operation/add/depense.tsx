@@ -1,7 +1,7 @@
 import CustomDropdown from "@/components/ui/CustomDropdown";
 import DatePickerField from "@/components/ui/datePickerField";
 import { FontSizes } from "@/constants/theme";
-import { formatDate } from "@/utils";
+import { formatDate, getAllBudgetCurrentUser } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import {
@@ -18,22 +18,32 @@ interface isOpenInterface {
 }
 
 export default function Depense() {
+  const userBudget = getAllBudgetCurrentUser();
+
+  let categorieOptions: string[] = [];
+  let compteOptions: string[] = [];
+
+  userBudget.map((budget) => {
+    categorieOptions.push(budget.label);
+  });
+
+  const options = {
+    categorie: categorieOptions,
+    compte: ["Espèce", "Banque", "Mobile money"],
+  };
+
   const [montant, setMontant] = useState("0");
-  const [categorie, setCategorie] = useState("Alimentaion");
-  const [compte, setCompte] = useState("Mobile Money");
   const [libelle, setLibelle] = useState("");
   const [isOpen, setIsOpen] = useState<isOpenInterface>({
     categorie: false,
     compte: false,
   });
+
+  const placeholder: string = "Sélectionner...";
+
   const [selectedCategorie, setSelecteCategorie] = useState<string>();
   const [selectedCompte, setSelectedCompte] = useState<string>();
-  const options = {
-    categorie: ["Alimentation", "Frais de santé", "Transfert mobile"],
-    compte: ["Espèce", "Banque", "Mobile money"],
-  };
 
-  const placeholder = "Sélectionner...";
   const currentDate = new Date().toISOString().split("T")[0];
   const [selectedDate, setSelectedDate] = useState(currentDate);
   const [modalVisible, setModalVisible] = useState(false);

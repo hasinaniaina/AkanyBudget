@@ -37,8 +37,6 @@ export default function OperationsScreen() {
     "toutes" | "revenus" | "depenses" | "transfert"
   >("toutes");
 
-  const [visible, setVisible] = useState<boolean>(true);
-
   return (
     <>
       <SafeAreaView style={styles.container} edges={["top"]}>

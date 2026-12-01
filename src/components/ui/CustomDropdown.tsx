@@ -1,4 +1,4 @@
-import { Budget } from "@/models/budget";
+import { Budget, isBudget } from "@/models/budget";
 import { Ionicons } from "@expo/vector-icons";
 import {
   ScrollView,
@@ -13,34 +13,48 @@ interface isOpenInterface {
   compte: boolean;
 }
 
-interface CustomDropdownProps {
+interface CustomDropdownProps<T = string | Budget | undefined> {
   options?: string[];
   isOpen: boolean;
   setIsOpen: () => void;
-  selectedValue: Budget;
-  onSelect: (value: Budget) => void;
+  model?: Budget;
+  selectedValue: string;
+  onSelect: (value: T) => void;
 }
 
-export default function CustomDropdown({
+export default function CustomDropdown<T = string | Budget | undefined>({
   options = ["Item 1", "Item 2", "Item 3"],
   isOpen,
   setIsOpen,
   selectedValue,
+  model,
   onSelect,
-}: CustomDropdownProps) {
+}: CustomDropdownProps<T>) {
   const handleSelect = (item: string) => {
-    onSelect({ ...selectedValue, unit: item });
+    if (model) {
+      if (isBudget(model)) {
+        onSelect({ ...model, unit: item } as unknown as T);
+      }
+    } else {
+      onSelect(item as unknown as T);
+    }
     setIsOpen(); // Ferme le dropdown après la sélection
   };
 
   return (
-    <View style={styles.container}>
+    <View>
       {/* 2. La liste du dropdown qui s'affiche conditionnellement */}
       {isOpen && (
         <View style={styles.dropdownListContainer}>
-          <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            bounces={false}
+            showsVerticalScrollIndicator={false}
+            nestedScrollEnabled={true}
+          >
             {options.map((item, index) => {
-              const isSelected = selectedValue.unit === item;
+              const isSelected = model
+                ? model?.unit === item
+                : selectedValue === item;
               return (
                 <TouchableOpacity
                   key={index}
@@ -73,11 +87,6 @@ export default function CustomDropdown({
 }
 
 const styles = StyleSheet.create({
-  container: {
-    width: "100%",
-    position: "relative", // Nécessaire pour positionner la liste par rapport à ce conteneur
-    zIndex: 100, // S'assure que le dropdown passe au-dessus des autres éléments
-  },
   selectInput: {
     flexDirection: "row",
     backgroundColor: "#F8FBFA",
@@ -106,7 +115,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#E2ECE7",
     borderRadius: 12,
-    maxHeight: 200,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
@@ -114,6 +122,7 @@ const styles = StyleSheet.create({
     elevation: 5,
     overflow: "hidden",
     zIndex: 1000,
+    maxHeight: 180,
   },
   dropdownItem: {
     flexDirection: "row",

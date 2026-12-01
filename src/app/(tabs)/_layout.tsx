@@ -18,10 +18,6 @@ export default function TabLayout() {
         visible={isModalNewOperationOpen}
         onClose={closeNewOperationModal}
       />
-      {/* <Backdrop
-        isVisible={isModalCategorieIconOpen}
-        onClose={closeCategorieIconModal}
-      /> */}
     </ThemeProvider>
   );
 }

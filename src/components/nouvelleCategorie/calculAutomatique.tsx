@@ -66,7 +66,8 @@ export default function CalculAutomatique({
           </TouchableOpacity>
           <CustomDropdown
             options={options}
-            selectedValue={budget}
+            model={budget}
+            selectedValue={budget.unit}
             isOpen={isUnitOpen}
             setIsOpen={() => setIsUnitOpen(!isUnitOpen)}
             onSelect={setBudget}
