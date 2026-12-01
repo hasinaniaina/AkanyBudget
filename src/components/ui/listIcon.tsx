@@ -96,15 +96,13 @@ const ICONS_LIST: IconOption[] = [
 ];
 
 export default function ListIcon({
-  isOpen,
-  setIsOpen,
   budget,
   setSelectedIcon,
+  onClose,
 }: {
-  isOpen: boolean;
-  setIsOpen: (value: boolean) => void;
   budget: Budget;
   setSelectedIcon: (value: Budget) => void;
+  onClose: () => void;
 }) {
   // Fonction de rendu d'un élément individuel
   const renderItem = ({ item }: { item: IconOption }) => {
@@ -115,6 +113,9 @@ export default function ListIcon({
         style={[styles.iconCard, isSelected && styles.selectedIconCard]}
         onPress={() => {
           setSelectedIcon({ ...budget, icon: item.name });
+          setTimeout(() => {
+            onClose();
+          }, 500);
         }}
         activeOpacity={0.8}
       >
@@ -127,13 +128,10 @@ export default function ListIcon({
     );
   };
   return (
-    <View style={[!isOpen ? { display: "none" } : styles.container]}>
+    <View style={styles.container}>
       {/* 5. SÉLECTION DE L'ICÔNE */}
       <View style={styles.header}>
-        <Text style={styles.label}>Icône</Text>
-        <TouchableOpacity onPress={() => setIsOpen(false)}>
-          <Ionicons name="checkmark" size={20} color={FieldsColors.green} />
-        </TouchableOpacity>
+        <Text style={styles.label}>Choisir une icône</Text>
       </View>
       <View style={styles.listIconContainer}>
         <FlashList
@@ -153,19 +151,12 @@ export default function ListIcon({
 
 const styles = StyleSheet.create({
   container: {
-    position: "absolute",
-    flex: 1,
-    zIndex: 3,
     backgroundColor: "#FFF",
-    borderWidth: 1,
-    borderColor: FieldsColors.green,
     borderRadius: 20,
-    top: 0,
-    left: 70,
   },
   listIconContainer: {
-    height: 200,
-    width: Dimensions.get("window").width - 90,
+    height: Dimensions.get("screen").height - 400,
+    width: Dimensions.get("screen").width - 80,
   },
   scrollViewStyle: {
     flex: 1, // Permet au ScrollView de s'étirer correctement dans sa limite de maxHeight
@@ -174,11 +165,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingTop: 4,
     paddingBottom: 10,
-    borderTopWidth: 1,
-    borderColor: FieldsColors.green,
   },
   label: {
-    fontSize: FontSizes.small,
+    fontSize: FontSizes.large,
     fontWeight: "700",
     color: FieldsColors.green,
     marginBottom: 6,
@@ -188,7 +177,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    justifyContent: "center",
     paddingVertical: 20,
     paddingHorizontal: 20,
   },

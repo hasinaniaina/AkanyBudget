@@ -3,9 +3,9 @@ import Revenue from "@/components/tabs/operation/revenue";
 import Tous from "@/components/tabs/operation/tous";
 import Transfert from "@/components/tabs/operation/transfert";
 import {
-    FieldsColors as COLORS,
-    FieldsColors,
-    FontSizes,
+  FieldsColors as COLORS,
+  FieldsColors,
+  FontSizes,
 } from "@/constants/theme";
 import { useModalStore } from "@/hooks/useModalStore";
 import { Ionicons } from "@expo/vector-icons";
@@ -27,7 +27,11 @@ interface Operation {
 }
 
 export default function OperationsScreen() {
-  const { isModalOpen, openModal, closeModal } = useModalStore();
+  const {
+    isModalNewOperationOpen,
+    openNewOperationModal,
+    closeNewOperationModal,
+  } = useModalStore();
 
   const [activeTab, setActiveTab] = useState<
     "toutes" | "revenus" | "depenses" | "transfert"
@@ -108,7 +112,7 @@ export default function OperationsScreen() {
         <TouchableOpacity
           style={styles.floatingButton}
           activeOpacity={0.85}
-          onPress={openModal}
+          onPress={openNewOperationModal}
         >
           <Ionicons name="add" size={24} color="#FFFFFF" />
         </TouchableOpacity>

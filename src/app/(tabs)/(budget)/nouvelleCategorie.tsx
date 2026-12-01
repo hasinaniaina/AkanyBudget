@@ -1,9 +1,11 @@
+import Backdrop from "@/components/backdrop";
 import CalculAutomatique from "@/components/nouvelleCategorie/calculAutomatique";
 import CalculExacte from "@/components/nouvelleCategorie/calculExacte";
 import ListIcon from "@/components/ui/listIcon";
 import MonthYearPicker from "@/components/ui/monthYearPicker";
 import { DEFAULT_MONTHS_FR } from "@/constants/month";
 import { FieldsColors, FontSizes, PaddingBottom } from "@/constants/theme";
+import { useModalStore } from "@/hooks/useModalStore";
 import { Budget } from "@/models/budget";
 import { insertBudget, updateBudget } from "@/services/budget";
 import { generateId, parseBoolean } from "@/utils";
@@ -82,6 +84,12 @@ export default function CategoryFormScreen() {
     budget.period || currentPeriodConcerne,
   );
 
+  const {
+    isModalCategorieIconOpen,
+    closeCategorieIconModal,
+    openCategorieIconModal,
+  } = useModalStore();
+
   const saveBudget = () => {
     budget.id_user = idUserConnected!;
 
@@ -125,6 +133,7 @@ export default function CategoryFormScreen() {
           text2: "la modification de la catégorie à été réussi.",
         });
         setBudget(budget_tmp);
+
         setTimeout(() => {
           router.push({
             pathname: "/(tabs)/(budget)/detailCategorie",
@@ -165,6 +174,14 @@ export default function CategoryFormScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      <Backdrop isVisible={isModalCategorieIconOpen}>
+        <ListIcon
+          budget={budget}
+          setSelectedIcon={setBudget}
+          onClose={closeCategorieIconModal}
+        />
+      </Backdrop>
+
       {/* 1. EN-TÊTE : Bouton retour et Titre */}
       <View style={styles.header}>
         <TouchableOpacity
@@ -198,7 +215,7 @@ export default function CategoryFormScreen() {
                 },
               ]}
               activeOpacity={0.8}
-              onPress={() => setIsOpen(true)}
+              onPress={() => openCategorieIconModal()}
             >
               <Ionicons
                 name={budget.icon}
@@ -224,14 +241,6 @@ export default function CategoryFormScreen() {
             </TouchableOpacity>
             <Text style={styles.iconSubtext}>Choisir une icône</Text>
           </View>
-
-          <ListIcon
-            isOpen={isOpen}
-            setIsOpen={setIsOpen}
-            budget={budget}
-            setSelectedIcon={setBudget}
-          />
-
           <View style={styles.inputGroupFlex}>
             <Text style={styles.label}>Nom de la catégorie</Text>
             <TextInput

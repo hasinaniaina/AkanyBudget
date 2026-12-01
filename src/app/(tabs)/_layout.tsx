@@ -9,12 +9,19 @@ import { useModalStore } from "@/hooks/useModalStore";
 SplashScreen.preventAutoHideAsync();
 
 export default function TabLayout() {
-  const { isModalOpen, closeModal } = useModalStore();
+  const { isModalNewOperationOpen, closeNewOperationModal } = useModalStore();
   const colorScheme = useColorScheme();
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
       <AppTabs />
-      <AddOperationModal visible={isModalOpen} onClose={closeModal} />
+      <AddOperationModal
+        visible={isModalNewOperationOpen}
+        onClose={closeNewOperationModal}
+      />
+      {/* <Backdrop
+        isVisible={isModalCategorieIconOpen}
+        onClose={closeCategorieIconModal}
+      /> */}
     </ThemeProvider>
   );
 }

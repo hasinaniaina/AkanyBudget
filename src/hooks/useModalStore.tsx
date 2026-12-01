@@ -1,13 +1,21 @@
 import { create } from "zustand";
 
 interface ModalState {
-  isModalOpen: boolean;
-  openModal: () => void;
-  closeModal: () => void;
+  isModalNewOperationOpen: boolean;
+  isModalCategorieIconOpen: boolean;
+  openNewOperationModal: () => void;
+  closeNewOperationModal: () => void;
+
+  openCategorieIconModal: () => void;
+  closeCategorieIconModal: () => void;
 }
 
 export const useModalStore = create<ModalState>((set) => ({
-  isModalOpen: false,
-  openModal: () => set({ isModalOpen: true }),
-  closeModal: () => set({ isModalOpen: false }),
+  isModalNewOperationOpen: false,
+  isModalCategorieIconOpen: false,
+  openNewOperationModal: () => set({ isModalNewOperationOpen: true }),
+  closeNewOperationModal: () => set({ isModalNewOperationOpen: false }),
+
+  openCategorieIconModal: () => set({ isModalCategorieIconOpen: true }),
+  closeCategorieIconModal: () => set({ isModalCategorieIconOpen: false }),
 }));
