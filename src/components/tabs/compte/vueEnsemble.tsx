@@ -1,6 +1,9 @@
 import { FieldsColors, FontSizes } from "@/constants/theme";
+import { getAllComptes } from "@/services/compte";
+import { formatAmount } from "@/utils";
 import { FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -9,9 +12,94 @@ import {
   View,
 } from "react-native";
 
+interface CompteInitInterface {
+  cash: number;
+  bank: {
+    amountTotal: number;
+    amountSaving: number;
+    amountCheckingAccount: number;
+  };
+  mobileMoney: number;
+  amountTotal: number;
+}
+
 export default function VueEnsemble() {
+  const initCompte = {
+    cash: 0,
+    bank: {
+      amountTotal: 0,
+      amountSaving: 0,
+      amountCheckingAccount: 0,
+    },
+    mobileMoney: 0,
+    amountTotal: 0,
+  };
+  const [amountTotalCompte, setAmountTotalCompte] =
+    useState<CompteInitInterface>(initCompte);
+
   const [isBankExpanded, setIsBankExpanded] = useState(true); // Pour dérouler/voir les détails du compte bancaire
 
+  useFocusEffect(
+    useCallback(() => {
+      const comptes = getAllComptes();
+      let amountTotal = 0;
+      let amountTotalCash = 0;
+      let amountTotalBank = 0;
+      let amountDetailBankCheckingAccount = 0;
+      let amountDetailBankSavings = 0;
+      let amountTotalMobileMoney = 0;
+
+      const setAmountTotal = () => {
+        if (comptes.length > 0) {
+          comptes.map((compte) => {
+            const nameCompteSplited = compte.name.split("_");
+            if (nameCompteSplited[0] == "cash") {
+              amountTotalCash +=
+                compte.amount != "" ? Number(compte.amount) : 0;
+            }
+
+            if (nameCompteSplited[0] == "bank") {
+              amountTotalBank +=
+                compte.amount != "" ? Number(compte.amount) : 0;
+
+              if (nameCompteSplited[1] == "checkingAccount") {
+                amountDetailBankCheckingAccount =
+                  compte.amount != "" ? Number(compte.amount) : 0;
+              }
+
+              if (nameCompteSplited[1] == "savings") {
+                amountDetailBankSavings =
+                  compte.amount != "" ? Number(compte.amount) : 0;
+              }
+            }
+
+            if (nameCompteSplited[0] == "mobileMoney") {
+              amountTotalMobileMoney +=
+                compte.amount != "" ? Number(compte.amount) : 0;
+            }
+          });
+
+          amountTotal =
+            amountTotalBank + amountTotalCash + amountTotalMobileMoney;
+        }
+
+        setAmountTotalCompte({
+          ...amountTotalCompte,
+          cash: amountTotalCash,
+          bank: {
+            ...amountTotalCompte.bank,
+            amountTotal: amountTotalBank,
+            amountCheckingAccount: amountDetailBankCheckingAccount,
+            amountSaving: amountDetailBankSavings,
+          },
+          mobileMoney: amountTotalMobileMoney,
+          amountTotal: amountTotal,
+        });
+      };
+
+      setAmountTotal();
+    }, []),
+  );
   return (
     <ScrollView
       contentContainerStyle={styles.scrollContainer}
@@ -20,7 +108,9 @@ export default function VueEnsemble() {
       {/* Carte : Solde total des comptes */}
       <View style={styles.totalCard}>
         <Text style={styles.totalCardLabel}>Solde total des comptes</Text>
-        <Text style={styles.totalCardAmount}>2 450 000 Ar</Text>
+        <Text style={styles.totalCardAmount}>
+          {formatAmount(Number(amountTotalCompte.amountTotal))}{" "}
+        </Text>
       </View>
 
       {/* Section : Détail des comptes */}
@@ -36,7 +126,9 @@ export default function VueEnsemble() {
             <Text style={styles.accountName}>Espèces</Text>
             <Text style={styles.accountDescription}>Argent en main</Text>
           </View>
-          <Text style={styles.accountAmount}>320 000 Ar</Text>
+          <Text style={styles.accountAmount}>
+            {formatAmount(Number(amountTotalCompte.cash))}
+          </Text>
         </View>
       </View>
 
@@ -53,10 +145,13 @@ export default function VueEnsemble() {
           <View style={styles.accountInfo}>
             <Text style={styles.accountName}>Banque</Text>
             <Text style={styles.accountDescription}>
-              Solde total (dont épargne 1 200 000 Ar)
+              Solde total (dont épargne&nbsp;
+              {formatAmount(amountTotalCompte.bank.amountSaving)})
             </Text>
           </View>
-          <Text style={styles.accountAmount}>1 680 000 Ar</Text>
+          <Text style={styles.accountAmount}>
+            {formatAmount(Number(amountTotalCompte.bank.amountTotal))}
+          </Text>
         </View>
 
         {/* Sous-bloc : Détail du compte bancaire */}
@@ -68,17 +163,23 @@ export default function VueEnsemble() {
 
             <View style={styles.subDetailRow}>
               <Text style={styles.subDetailLabel}>Solde total</Text>
-              <Text style={styles.subDetailValue}>1 680 000 Ar</Text>
+              <Text style={styles.subDetailValue}>
+                {formatAmount(Number(amountTotalCompte.bank.amountTotal))}
+              </Text>
             </View>
 
             <View style={styles.subDetailRow}>
               <Text style={styles.subDetailLabel}>Épargne</Text>
-              <Text style={styles.subDetailValue}>1 200 000 Ar</Text>
+              <Text style={styles.subDetailValue}>
+                {formatAmount(Number(amountTotalCompte.bank.amountSaving))}
+              </Text>
             </View>
 
             <View style={[styles.subDetailRow, styles.noBorder]}>
               <Text style={styles.subDetailLabel}>Reste disponible</Text>
-              <Text style={styles.subDetailValue}>480 000 Ar</Text>
+              <Text style={styles.subDetailValue}>
+                {formatAmount(amountTotalCompte.bank.amountCheckingAccount)}
+              </Text>
             </View>
           </View>
         )}
@@ -101,7 +202,7 @@ export default function VueEnsemble() {
             </Text>
           </View>
           <Text style={[styles.accountAmount, styles.redAmount]}>
-            450 000 Ar
+            {formatAmount(amountTotalCompte.mobileMoney)}
           </Text>
         </View>
       </View>

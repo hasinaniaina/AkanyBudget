@@ -1,5 +1,5 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   Image,
   Platform,
@@ -17,7 +17,9 @@ import {
   FontSizes,
   PaddingBottom,
 } from "@/constants/theme";
-import { router } from "expo-router";
+import { getAllComptes } from "@/services/compte";
+import { formatAmount } from "@/utils";
+import { router, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -99,11 +101,96 @@ const navigation: {
   { label: "Plus", icon: "ellipsis-horizontal" },
 ];
 
+interface CompteInitInterface {
+  cash: number;
+  bank: {
+    amountTotal: number;
+    amountSaving: number;
+    amountCheckingAccount: number;
+  };
+  mobileMoney: number;
+  amountTotal: number;
+}
 export default function App() {
   const [selectedYear, setSelectedYear] = useState(2026);
   const [showBalance, setShowBalance] = useState(true);
 
   const money = (amount: string) => (showBalance ? amount : "•••••• Ar");
+
+  const initCompte = {
+    cash: 0,
+    bank: {
+      amountTotal: 0,
+      amountSaving: 0,
+      amountCheckingAccount: 0,
+    },
+    mobileMoney: 0,
+    amountTotal: 0,
+  };
+  const [amountTotalCompte, setAmountTotalCompte] =
+    useState<CompteInitInterface>(initCompte);
+
+  useFocusEffect(
+    useCallback(() => {
+      const comptes = getAllComptes();
+      let amountTotal = 0;
+      let amountTotalCash = 0;
+      let amountTotalBank = 0;
+      let amountDetailBankCheckingAccount = 0;
+      let amountDetailBankSavings = 0;
+      let amountTotalMobileMoney = 0;
+
+      const setAmountTotal = () => {
+        if (comptes.length > 0) {
+          comptes.map((compte) => {
+            const nameCompteSplited = compte.name.split("_");
+            if (nameCompteSplited[0] == "cash") {
+              amountTotalCash +=
+                compte.amount != "" ? Number(compte.amount) : 0;
+            }
+
+            if (nameCompteSplited[0] == "bank") {
+              amountTotalBank +=
+                compte.amount != "" ? Number(compte.amount) : 0;
+
+              if (nameCompteSplited[1] == "checkingAccount") {
+                amountDetailBankCheckingAccount =
+                  compte.amount != "" ? Number(compte.amount) : 0;
+              }
+
+              if (nameCompteSplited[1] == "savings") {
+                amountDetailBankSavings =
+                  compte.amount != "" ? Number(compte.amount) : 0;
+              }
+            }
+
+            if (nameCompteSplited[0] == "mobileMoney") {
+              amountTotalMobileMoney +=
+                compte.amount != "" ? Number(compte.amount) : 0;
+            }
+          });
+
+          amountTotal =
+            amountTotalBank + amountTotalCash + amountTotalMobileMoney;
+        }
+
+        setAmountTotalCompte({
+          ...amountTotalCompte,
+          cash: amountTotalCash,
+          bank: {
+            ...amountTotalCompte.bank,
+            amountTotal: amountTotalBank,
+            amountCheckingAccount: amountDetailBankCheckingAccount,
+            amountSaving: amountDetailBankSavings,
+          },
+          mobileMoney: amountTotalMobileMoney,
+          amountTotal: amountTotal,
+        });
+      };
+
+      setAmountTotal();
+    }, []),
+  );
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
@@ -180,8 +267,7 @@ export default function App() {
             </View>
 
             <Text style={styles.balanceAmount}>
-              {money("2 850 000")}
-              {showBalance ? " Ar" : ""}
+              {formatAmount(Number(amountTotalCompte.amountTotal))}
             </Text>
 
             <Text style={styles.balanceSubtitle}>
@@ -202,7 +288,7 @@ export default function App() {
               icon="cash-outline"
               title="Espèces"
               subtitle="Argent en main"
-              amount={money("450 000") + (showBalance ? " Ar" : "")}
+              amount={formatAmount(Number(amountTotalCompte.cash))}
               color="#15976D"
             />
 
@@ -227,16 +313,15 @@ export default function App() {
 
               <View style={styles.amountColumn}>
                 <Text style={styles.accountAmount}>
-                  {money("2 000 000")}
-                  {showBalance ? " Ar" : ""}
+                  {formatAmount(Number(amountTotalCompte.bank.amountTotal))}
                 </Text>
                 <Text style={styles.subAmount}>
-                  {money("1 500 000")}
-                  {showBalance ? " Ar" : ""}
+                  {formatAmount(Number(amountTotalCompte.bank.amountSaving))}
                 </Text>
                 <Text style={styles.subAmount}>
-                  {money("500 000")}
-                  {showBalance ? " Ar" : ""}
+                  {formatAmount(
+                    Number(amountTotalCompte.bank.amountCheckingAccount),
+                  )}
                 </Text>
               </View>
             </View>
@@ -247,7 +332,7 @@ export default function App() {
               icon="phone-portrait-outline"
               title="Mobile Money"
               subtitle="Soldes des comptes configurés"
-              amount={money("400 000") + (showBalance ? " Ar" : "")}
+              amount={formatAmount(Number(amountTotalCompte.mobileMoney))}
               color="#D94DCE"
             />
           </View>
