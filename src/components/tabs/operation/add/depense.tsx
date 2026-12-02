@@ -1,9 +1,13 @@
 import CustomDropdown from "@/components/ui/CustomDropdown";
 import DatePickerField from "@/components/ui/datePickerField";
 import { FontSizes } from "@/constants/theme";
-import { formatDate, getAllBudgetCurrentUser } from "@/utils";
+import { Operation } from "@/models/operation";
+import { getAllBudget } from "@/services/budget";
+import { getAllComptes } from "@/services/compte";
+import { formatDate } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -17,36 +21,98 @@ interface isOpenInterface {
   compte: boolean;
 }
 
-export default function Depense() {
-  const userBudget = getAllBudgetCurrentUser();
+interface DropdownMenu {
+  menu: string;
+  id?: string;
+  submenu?: {
+    menu: string;
+    id: string;
+  }[];
+}
 
-  let categorieOptions: string[] = [];
-  let compteOptions: string[] = [];
+export default function Depense({
+  operation,
+  setOperation,
+}: {
+  operation: Operation;
+  setOperation: (val: Operation) => void;
+}) {
+  const budgets = getAllBudget();
+  const comptes = getAllComptes();
 
-  userBudget.map((budget) => {
-    categorieOptions.push(budget.label);
+  let categorieOptions: DropdownMenu[] = [];
+  let compteOptions: DropdownMenu[] = [];
+
+  let menuFind = false;
+
+  comptes.map((compte) => {
+    const compteSplited = compte.name.split("_");
+    if (compteSplited[1] == "wallet") {
+      compteOptions.push({ menu: "Espèce", id: compte.id });
+    }
+
+    if (compteSplited[1] == "checkingAccount") {
+      compteOptions.push({ menu: "Banque", id: compte.id });
+    }
+
+    if (compteSplited[0] == "mobileMoney" && !menuFind) {
+      compteOptions.push({ menu: "Mobile Money", submenu: [] });
+      menuFind = true;
+    }
+
+    if (menuFind) {
+      if (compteSplited[0] == "mobileMoney") {
+        const lastIndex = compteOptions.length - 1;
+
+        if (compteSplited[1] == "mvola") {
+          compteOptions[lastIndex].submenu?.push({
+            menu: "Mvola",
+            id: compte.id,
+          });
+        }
+
+        if (compteSplited[1] == "airtelMoney") {
+          compteOptions[lastIndex].submenu?.push({
+            menu: "Airtel money",
+            id: compte.id,
+          });
+        }
+
+        if (compteSplited[1] == "orangeMoney") {
+          compteOptions[lastIndex].submenu?.push({
+            menu: "Orange money",
+            id: compte.id,
+          });
+        }
+      }
+    }
+  });
+
+  budgets.map((budget) => {
+    categorieOptions.push({ menu: budget.label, id: budget.id });
   });
 
   const options = {
     categorie: categorieOptions,
-    compte: ["Espèce", "Banque", "Mobile money"],
+    compte: compteOptions,
   };
 
-  const [montant, setMontant] = useState("0");
-  const [libelle, setLibelle] = useState("");
   const [isOpen, setIsOpen] = useState<isOpenInterface>({
     categorie: false,
     compte: false,
   });
+  const [isSubMenuOpen, setIsSubMenuOpen] = useState<boolean>(false);
 
   const placeholder: string = "Sélectionner...";
-
-  const [selectedCategorie, setSelecteCategorie] = useState<string>();
-  const [selectedCompte, setSelectedCompte] = useState<string>();
-
   const currentDate = new Date().toISOString().split("T")[0];
   const [selectedDate, setSelectedDate] = useState(currentDate);
   const [modalVisible, setModalVisible] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      setOperation({ ...operation, date: selectedDate });
+    }, [selectedDate]),
+  );
 
   return (
     <>
@@ -56,8 +122,10 @@ export default function Depense() {
         <TextInput
           style={styles.amountInput}
           keyboardType="numeric"
-          value={montant}
-          onChangeText={setMontant}
+          value={operation.amount}
+          onChangeText={(amount) => {
+            setOperation({ ...operation, amount: amount });
+          }}
           placeholder="0"
           placeholderTextColor="#A0AAB2"
           textAlignVertical="center"
@@ -82,10 +150,10 @@ export default function Depense() {
         <Text
           style={[
             styles.selectText,
-            !selectedCategorie && styles.placeholderText,
+            !operation.label_budget && styles.placeholderText,
           ]}
         >
-          {selectedCategorie || placeholder}
+          {operation.label_budget || placeholder}
         </Text>
         <Ionicons
           name={isOpen.categorie ? "chevron-up" : "chevron-down"}
@@ -96,11 +164,13 @@ export default function Depense() {
       <CustomDropdown
         options={options.categorie}
         selectedValue={placeholder}
+        model={operation}
+        typeField="Budget"
         isOpen={isOpen.categorie}
         setIsOpen={() => {
           setIsOpen({ ...isOpen, categorie: !isOpen.categorie });
         }}
-        onSelect={setSelecteCategorie}
+        onSelect={setOperation}
       />
 
       {/* 4. DATE ET COMPTE */}
@@ -136,6 +206,8 @@ export default function Depense() {
             activeOpacity={0.7}
             onPress={() => {
               setIsOpen({ ...isOpen, compte: !isOpen.compte });
+              setIsSubMenuOpen(false);
+
               if (isOpen.categorie) {
                 setIsOpen({ ...isOpen, categorie: !isOpen.categorie });
               }
@@ -144,10 +216,10 @@ export default function Depense() {
             <Text
               style={[
                 styles.selectText,
-                !selectedCompte && styles.placeholderText,
+                !operation.label_compte && styles.placeholderText,
               ]}
             >
-              {selectedCompte || placeholder}
+              {operation.label_compte || placeholder}
             </Text>
             <Ionicons
               name={isOpen.compte ? "chevron-up" : "chevron-down"}
@@ -159,8 +231,12 @@ export default function Depense() {
             options={options.compte}
             selectedValue={placeholder}
             isOpen={isOpen.compte}
+            model={operation}
+            isOpenSubMenu={isSubMenuOpen}
+            typeField="Compte"
+            setIsOpenSubMenu={setIsSubMenuOpen}
             setIsOpen={() => setIsOpen({ ...isOpen, compte: !isOpen.compte })}
-            onSelect={setSelectedCompte}
+            onSelect={setOperation}
           />
         </View>
       </View>
@@ -172,8 +248,10 @@ export default function Depense() {
           style={styles.textInput}
           placeholder="Ex: Course Supermarché, Prime..."
           placeholderTextColor="#A0AAB2"
-          value={libelle}
-          onChangeText={setLibelle}
+          value={operation.description}
+          onChangeText={(description) =>
+            setOperation({ ...operation, description: description })
+          }
         />
       </View>
     </>

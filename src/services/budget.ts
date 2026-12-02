@@ -1,5 +1,6 @@
 import db from "@/database/database";
 import { Budget } from "@/models/budget";
+import { getIdCurrentUser } from "@/utils";
 
 /**
  * Insère un nouvel utilisateur dans la base de données SQLite
@@ -37,9 +38,12 @@ export function insertBudget(budget: Budget): boolean {
 }
 
 export function getAllBudget(): Budget[] {
+  let idUserConnected = getIdCurrentUser();
   try {
     const sources = db.getAllSync(
-      "SELECT * FROM budget ORDER BY created_at DESC;",
+      "SELECT * FROM budget WHERE id_user = '" +
+        idUserConnected +
+        "' ORDER BY created_at DESC;",
     );
     return sources as Budget[];
   } catch (error) {

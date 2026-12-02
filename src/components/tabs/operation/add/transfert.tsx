@@ -17,10 +17,12 @@ interface IsOpenInterface {
   to: boolean;
 }
 
+interface DropdownMenu {
+  menu: string;
+  submenu?: string[];
+}
+
 export default function Transfert() {
-  const [typeTransfert, setTypeTransfert] = useState<"entre" | "tiers">(
-    "entre",
-  );
   const [montant, setMontant] = useState("0 Ar");
   const [description, setDescription] = useState("");
 
@@ -34,7 +36,15 @@ export default function Transfert() {
     from: false,
     to: false,
   });
-  const options = ["Compte bancaire", "Mobile Money"];
+  const [isSubMenuOpen, setIsSubMenuOpen] = useState<boolean>(false);
+
+  const options: DropdownMenu[] = [
+    { menu: "Compte bancaire" },
+    {
+      menu: "Mobile Money",
+      submenu: ["Orange money", "Airtel money", "Mvola"],
+    },
+  ];
   return (
     <>
       {/* 1. TYPE DE TRANSFERT */}
@@ -109,6 +119,8 @@ export default function Transfert() {
         setIsOpen={() => {
           setIsOpen({ ...isOpen, from: !isOpen.from });
         }}
+        isOpenSubMenu={isSubMenuOpen}
+        setIsOpenSubMenu={setIsSubMenuOpen}
         selectedValue={selectedFrom}
         onSelect={setSelectedFrom}
       />
@@ -140,6 +152,8 @@ export default function Transfert() {
         setIsOpen={() => {
           setIsOpen({ ...isOpen, to: !isOpen.to });
         }}
+        isOpenSubMenu={isSubMenuOpen}
+        setIsOpenSubMenu={setIsSubMenuOpen}
         selectedValue={selectedTo}
         onSelect={setSelectedTo}
       />

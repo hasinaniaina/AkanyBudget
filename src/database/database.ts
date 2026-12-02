@@ -61,7 +61,7 @@ export function initDatabase() {
       CREATE TABLE IF NOT EXISTS operation (
         id TEXT PRIMARY KEY NOT NULL,
         id_user TEXT NOT NULL,
-        id_source TEXT NOT NULL,
+        id_compte TEXT NOT NULL,
         id_budget TEXT NOT NULL,
         type_operation TEXT NOT NULL,
         amount REAL NOT NULL,
@@ -71,7 +71,7 @@ export function initDatabase() {
         to_transfert TEXT NOT NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (id_user) REFERENCES user(id),
-        FOREIGN KEY (id_source) REFERENCES source(id),
+        FOREIGN KEY (id_compte) REFERENCES compte(id),
         FOREIGN KEY (id_budget) REFERENCES budget(id)
       );
 

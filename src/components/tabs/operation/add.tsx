@@ -1,4 +1,5 @@
 import { FontSizes } from "@/constants/theme";
+import { Operation } from "@/models/operation";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import {
@@ -36,9 +37,25 @@ export default function CustomBottomSheet({
     "Dépense",
   );
 
+  const initOperation: Operation = {
+    id: "",
+    id_user: "",
+    id_compte: "",
+    label_compte: "",
+    id_budget: "",
+    label_budget: "",
+    type_operation: "spent",
+    date: "",
+    description: "",
+    from_transfert: "",
+    to_transfert: "",
+    amount: "",
+  };
+
+  const [operation, setOperation] = useState<Operation>(initOperation);
+
   // 1. État pour stocker la hauteur dynamique du clavier
   const [keyboardHeight, setKeyboardHeight] = useState(0);
-
   useEffect(() => {
     // Écoute de l'ouverture et de la fermeture du clavier
     const showEvent =
@@ -63,16 +80,18 @@ export default function CustomBottomSheet({
   if (!visible) return null;
 
   const handleSave = () => {
-    const newOperation = {
-      type,
-      montant: parseFloat(montant) || 0,
-      categorie,
-      date,
-      compte,
-      libelle,
-    };
-    if (onSave) onSave(newOperation);
-    onClose();
+    console.log(operation);
+
+    // const newOperation = {
+    //   type,
+    //   montant: parseFloat(montant) || 0,
+    //   categorie,
+    //   date,
+    //   compte,
+    //   libelle,
+    // };
+    // if (onSave) onSave(newOperation);
+    // onClose();
   };
 
   return (
@@ -141,7 +160,12 @@ export default function CustomBottomSheet({
                     )}
                   </View>
 
-                  {type == "Dépense" && <Depense />}
+                  {type == "Dépense" && (
+                    <Depense
+                      operation={operation}
+                      setOperation={setOperation}
+                    />
+                  )}
                   {type == "Revenu" && <Revenu />}
                   {type == "Transfert" && <Transfert />}
 

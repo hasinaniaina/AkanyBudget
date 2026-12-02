@@ -4,7 +4,7 @@ import MonthYearPicker from "@/components/ui/monthYearPicker";
 import { DEFAULT_MONTHS_FR } from "@/constants/month";
 import { FieldsColors, FontSizes, PaddingBottom } from "@/constants/theme";
 import { Budget } from "@/models/budget";
-import { getAllBudgetCurrentUser } from "@/utils";
+import { getAllBudget } from "@/services/budget";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
@@ -81,7 +81,7 @@ export default function BudgetsScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      const budgets = getAllBudgetCurrentUser();
+      const budgets = getAllBudget();
       let userBudgets: Budget[] = [];
       let totalAmount = 0;
 

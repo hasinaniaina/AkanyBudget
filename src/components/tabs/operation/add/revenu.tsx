@@ -1,7 +1,8 @@
 import CustomDropdown from "@/components/ui/CustomDropdown";
 import DatePickerField from "@/components/ui/datePickerField";
 import { FontSizes } from "@/constants/theme";
-import { formatDate, getAllBudgetCurrentUser } from "@/utils";
+import { getAllBudget } from "@/services/budget";
+import { formatDate } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import {
@@ -17,14 +18,26 @@ interface isOpenInterface {
   compte: boolean;
 }
 
-export default function Revenu() {
-  const userBudget = getAllBudgetCurrentUser();
+interface DropdownMenu {
+  menu: string;
+  submenu?: string[];
+}
 
-  let categorieOptions: string[] = [];
-  let compteOptions: string[] = [];
+export default function Revenu() {
+  const userBudget = getAllBudget();
+
+  let categorieOptions: DropdownMenu[] = [];
+  let compteOptions: DropdownMenu[] = [
+    { menu: "Espèce" },
+    { menu: "Banque" },
+    {
+      menu: "Mobile money",
+      submenu: ["Orange money", "Airtel money", "Mvola"],
+    },
+  ];
 
   userBudget.map((budget) => {
-    categorieOptions.push(budget.label);
+    categorieOptions.push({ menu: budget.label });
   });
 
   const [montant, setMontant] = useState("0");
@@ -32,13 +45,15 @@ export default function Revenu() {
 
   const options = {
     categorie: categorieOptions,
-    compte: ["Espèce", "Banque", "Mobile money"],
+    compte: compteOptions,
   };
 
   const [isOpen, setIsOpen] = useState<isOpenInterface>({
     categorie: false,
     compte: false,
   });
+  const [isSubMenuOpen, setIsSubMenuOpen] = useState<boolean>(false);
+
   const [selectedCategorie, setSelecteCategorie] = useState<string>();
   const [selectedCompte, setSelectedCompte] = useState<string>();
 
@@ -158,6 +173,8 @@ export default function Revenu() {
             options={options.compte}
             selectedValue={placeholder}
             isOpen={isOpen.compte}
+            isOpenSubMenu={isSubMenuOpen}
+            setIsOpenSubMenu={setIsSubMenuOpen}
             setIsOpen={() => setIsOpen({ ...isOpen, compte: !isOpen.compte })}
             onSelect={setSelectedCompte}
           />
