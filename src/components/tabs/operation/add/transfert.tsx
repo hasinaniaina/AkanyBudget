@@ -47,8 +47,56 @@ export default function Transfert({
 
   comptes.map((compte) => {
     const compteSplited = compte.name.split("_");
-    if (compteSplited[1] == "checkingAccount") {
-      compteOptions.push({ menu: "Banque", id: compte.id });
+    if (compteSplited[0] == "cash" && !menuFind) {
+      compteOptions.push({ menu: "Espèces", submenu: [] });
+      menuFind = true;
+    }
+
+    if (menuFind) {
+      if (compteSplited[0] == "cash") {
+        const lastIndex = compteOptions.length - 1;
+
+        if (compteSplited[1] == "wallet") {
+          compteOptions[lastIndex].submenu?.push({
+            menu: "Portefeuille",
+            id: compte.id,
+          });
+        }
+
+        if (compteSplited[1] == "chestPiggyBank") {
+          compteOptions[lastIndex].submenu?.push({
+            menu: "Tirelire",
+            id: compte.id,
+          });
+          menuFind = false;
+        }
+      }
+    }
+
+    if (compteSplited[0] == "bank" && !menuFind) {
+      compteOptions.push({ menu: "Bank", submenu: [] });
+      menuFind = true;
+    }
+
+    if (menuFind) {
+      if (compteSplited[0] == "bank") {
+        const lastIndex = compteOptions.length - 1;
+
+        if (compteSplited[1] == "checkingAccount") {
+          compteOptions[lastIndex].submenu?.push({
+            menu: "Compte courant",
+            id: compte.id,
+          });
+        }
+
+        if (compteSplited[1] == "savings") {
+          compteOptions[lastIndex].submenu?.push({
+            menu: "Epargne",
+            id: compte.id,
+          });
+          menuFind = false;
+        }
+      }
     }
 
     if (compteSplited[0] == "mobileMoney" && !menuFind) {
@@ -140,6 +188,8 @@ export default function Transfert({
           if (isOpen.to) {
             setIsOpen({ ...isOpen, to: !isOpen.to });
           }
+
+          setIsSubMenuOpen(false);
         }}
       >
         <View style={[styles.iconBox, { backgroundColor: "#E8F1FC" }]}>
@@ -175,6 +225,8 @@ export default function Transfert({
           if (isOpen.from) {
             setIsOpen({ ...isOpen, from: !isOpen.from });
           }
+
+          setIsSubMenuOpen(false);
         }}
       >
         <View style={[styles.iconBox, { backgroundColor: "#FDE8E8" }]}>

@@ -25,7 +25,7 @@ export function insertOperation(operation: Operation): boolean {
 
     statement.finalizeSync();
 
-    console.log("Compte inséré avec succès !");
+    console.log("Operation inséré avec succès !");
     return true;
   } catch (error) {
     console.error("Erreur lors de l'insertion du compte :", error);

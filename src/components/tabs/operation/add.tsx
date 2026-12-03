@@ -1,5 +1,7 @@
 import { FontSizes } from "@/constants/theme";
+import { Compte } from "@/models/compte";
 import { Operation } from "@/models/operation";
+import { getAllComptes, updateCompte } from "@/services/compte";
 import { insertOperation } from "@/services/operation";
 import { getIdCurrentUser } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
@@ -55,6 +57,7 @@ export default function CustomBottomSheet({
 
   // 1. État pour stocker la hauteur dynamique du clavier
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+
   useEffect(() => {
     // Écoute de l'ouverture et de la fermeture du clavier
     const showEvent =
@@ -80,6 +83,15 @@ export default function CustomBottomSheet({
 
   const handleSave = () => {
     let insertedOperation = false;
+    let allComptes = getAllComptes();
+    let updatedCompte = false;
+
+    const initCompte: Compte = {
+      id: "",
+      id_user: "",
+      name: "",
+      amount: "",
+    };
 
     if (type == "income" || type == "spent") {
       if (
@@ -93,14 +105,27 @@ export default function CustomBottomSheet({
           text2: "Tout les champs doivent être rempli.",
         });
       } else {
-        const inserted = insertOperation(operation);
-        insertedOperation = inserted && true;
+        let amount = 0;
+        allComptes.map((compte) => {
+          if (operation.id_compte == compte.id) {
+            if (type == "spent") {
+              amount = Number(compte.amount) - Number(operation.amount);
+            } else {
+              amount = Number(compte.amount) + Number(operation.amount);
+            }
+
+            ((initCompte.id = compte.id),
+              (initCompte.id_user = compte.id_user),
+              (initCompte.name = compte.name),
+              (initCompte.amount = String(amount)));
+
+            updatedCompte = updateCompte(initCompte);
+          }
+        });
       }
     }
 
     if (type == "transfert") {
-      console.log(operation);
-
       if (
         operation.from_transfert == "" ||
         operation.to_transfert == "" ||
@@ -112,10 +137,34 @@ export default function CustomBottomSheet({
           text2: "Tout les champs doivent être rempli.",
         });
       } else {
-        const inserted = insertOperation(operation);
-        insertedOperation = inserted && true;
+        let amount_from = 0;
+        let amount_to = 0;
+        allComptes.map((compte) => {
+          if (operation.from_transfert == compte.id) {
+            amount_from = Number(compte.amount) - Number(operation.amount);
+            ((initCompte.id = compte.id),
+              (initCompte.id_user = compte.id_user),
+              (initCompte.name = compte.name),
+              (initCompte.amount = String(amount_from)));
+
+            updatedCompte = updateCompte(initCompte);
+          }
+
+          if (operation.to_transfert == compte.id) {
+            amount_to = Number(compte.amount) + Number(operation.amount);
+            ((initCompte.id = compte.id),
+              (initCompte.id_user = compte.id_user),
+              (initCompte.name = compte.name),
+              (initCompte.amount = String(amount_to)));
+
+            updatedCompte = updateCompte(initCompte);
+          }
+        });
       }
     }
+
+    const inserted = insertOperation(operation);
+    insertedOperation = inserted && updatedCompte ? true : false;
 
     if (insertedOperation) {
       Toast.show({
