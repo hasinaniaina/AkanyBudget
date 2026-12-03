@@ -36,7 +36,7 @@ const COLORS_LIST = [
   "#6B7280", // Gris
 ];
 
-let budget_tmp: Budget = {
+let initBudget: Budget = {
   id: "",
   label: "",
   icon_background_color: "#0A7B3E",
@@ -67,11 +67,10 @@ export default function CategoryFormScreen() {
   const now = new Date();
 
   const [budget, setBudget] = useState<Budget>(
-    parsedBudget && parsedBudget.id !== "" ? parsedBudget : budget_tmp,
+    parsedBudget && parsedBudget.id !== "" ? parsedBudget : initBudget,
   );
 
   const [selectedColor, setSelectedColor] = useState("#0A7B3E");
-  const [isOpen, setIsOpen] = useState(false);
   const [isStatutActive, setIsStatutActive] = useState(budget.status);
 
   const [isDateYearPickerOpen, setIsDateYearPickerOpen] =
@@ -105,7 +104,7 @@ export default function CategoryFormScreen() {
           text2: "L'insertion de la catégorie à été réussi.",
         });
 
-        setBudget(budget_tmp);
+        setBudget({ ...initBudget, period: currentPeriodConcerne });
       } else {
         Toast.show({
           type: "error",
@@ -132,7 +131,8 @@ export default function CategoryFormScreen() {
           text1: "Édition réussi",
           text2: "la modification de la catégorie à été réussi.",
         });
-        setBudget(budget_tmp);
+
+        setBudget({ ...initBudget, period: currentPeriodConcerne });
 
         setTimeout(() => {
           router.push({
@@ -160,7 +160,7 @@ export default function CategoryFormScreen() {
 
   useEffect(() => {
     const nextBudget =
-      parsedBudget && parsedBudget.id !== "" ? parsedBudget : budget_tmp;
+      parsedBudget && parsedBudget.id !== "" ? parsedBudget : initBudget;
     setBudget(nextBudget);
   }, [parsedBudget]);
 
@@ -188,7 +188,7 @@ export default function CategoryFormScreen() {
           style={styles.backButton}
           activeOpacity={0.7}
           onPress={() => {
-            setBudget(budget_tmp);
+            setBudget(initBudget);
             router.push("/(tabs)/budget");
           }}
         >
@@ -382,13 +382,13 @@ export default function CategoryFormScreen() {
             style={styles.selectInput}
             activeOpacity={0.7}
             onPress={() => {
-              // setModalVisible(!modalVisible);
               setIsDateYearPickerOpen(true);
             }}
           >
             <Text style={styles.selectText}>{periodConcerne}</Text>
             <Ionicons name="calendar-outline" size={16} color="#719082" />
           </TouchableOpacity>
+
           <MonthYearPicker
             periodConcerne={periodConcerne}
             setPeriodConcerne={setPeriodConcerne}

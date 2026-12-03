@@ -1,6 +1,6 @@
 import { FieldsColors, FontSizes } from "@/constants/theme";
 import { Budget } from "@/models/budget";
-import { daysInThisMonth } from "@/utils";
+import { formatAmount } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import {
@@ -19,11 +19,8 @@ export default function CalculAutomatique({
   budget: Budget;
   setBudget: (val: Budget) => void;
 }) {
-  const [selectedUnit, setSelectedUnit] = useState<string>(budget.unit);
-  const daysThisMonth = daysInThisMonth();
-
   const [isUnitOpen, setIsUnitOpen] = useState(false);
-  const options = ["Nombre", "Jour", "Mois"];
+  const options = [{ menu: "Nombre" }, { menu: "Jour" }, { menu: "Mois" }];
   return (
     <>
       <View style={styles.inputGroupAutomaticSection}>
@@ -64,6 +61,7 @@ export default function CalculAutomatique({
               color="#1A332B"
             />
           </TouchableOpacity>
+
           <CustomDropdown
             options={options}
             model={budget}
@@ -78,7 +76,7 @@ export default function CalculAutomatique({
         <Text style={styles.label}>Nombre</Text>
         <TextInput
           style={styles.textInput}
-          value={budget.unit == "Mois" ? "30" : budget.number}
+          value={budget.number}
           placeholder="15"
           keyboardType="numeric"
           placeholderTextColor="#9CA3AF"
@@ -108,10 +106,9 @@ export default function CalculAutomatique({
               { color: budget.icon_background_color },
             ]}
           >
-            {(
-              Number(budget.unit_amount) * Number(budget.number) || 0
-            ).toLocaleString("fr-FR")}
-            Ar
+            {formatAmount(
+              Number(budget.unit_amount) * Number(budget.number) || 0,
+            )}
           </Text>
         </View>
       </View>

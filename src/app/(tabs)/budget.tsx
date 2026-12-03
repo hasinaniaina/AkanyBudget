@@ -27,8 +27,10 @@ export default function BudgetsScreen() {
 
   const [isDateYearPickerOpen, setIsDateYearPickerOpen] =
     useState<boolean>(false);
+
   const currentPeriodConcerne =
     DEFAULT_MONTHS_FR[now.getMonth()] + " " + now.getFullYear();
+
   const [periodConcerne, setPeriodConcerne] = useState<string>(
     currentPeriodConcerne,
   );
@@ -82,12 +84,14 @@ export default function BudgetsScreen() {
   useFocusEffect(
     useCallback(() => {
       const budgets = getAllBudget();
-      let userBudgets: Budget[] = [];
+
+      let userBudgetsPeriodConcern: Budget[] = [];
       let totalAmount = 0;
 
       budgets.map((budget) => {
         if (periodConcerne == budget.period) {
-          userBudgets.push(budget);
+          userBudgetsPeriodConcern.push(budget);
+
           if (budget.limit_type == "exact") {
             totalAmount += Number(budget.monthly_amount);
           } else {
@@ -96,11 +100,9 @@ export default function BudgetsScreen() {
         }
       });
 
-      const userBudgetsToSlice = userBudgets;
+      console.log(budgets);
 
-      setUserBudgets(
-        showAllList ? userBudgets : userBudgetsToSlice.slice(0, 5),
-      );
+      setUserBudgets(showAllList ? budgets : userBudgetsPeriodConcern);
 
       setTotalAmount(totalAmount);
       setSpentAmount(0);
@@ -108,6 +110,7 @@ export default function BudgetsScreen() {
       setPercentage(percentage);
     }, [periodConcerne, showAllList]),
   );
+
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       {/* 1. EN-TÊTE */}
@@ -124,8 +127,9 @@ export default function BudgetsScreen() {
           <Text style={styles.addText}>Ajouter un budget</Text>
         </TouchableOpacity>
       </View>
+
       {/* 3. NAVIGATION DE DATE */}
-      <View style={styles.dateSelector}>
+      <View style={[styles.dateSelector, showAllList && { display: "none" }]}>
         <TouchableOpacity style={styles.arrowButton} activeOpacity={0.6}>
           <Ionicons
             name="arrow-back-circle"
@@ -153,6 +157,7 @@ export default function BudgetsScreen() {
           />
         </TouchableOpacity>
       </View>
+
       <MonthYearPicker
         periodConcerne={periodConcerne}
         setPeriodConcerne={setPeriodConcerne}

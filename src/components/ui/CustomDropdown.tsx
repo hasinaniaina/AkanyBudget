@@ -67,7 +67,13 @@ export default function CustomDropdown<
   const handleSelect = (item: string, id?: string) => {
     if (model) {
       if (isBudget(model)) {
-        onSelect({ ...model, unit: item } as unknown as T);
+        console.log(item);
+
+        onSelect({
+          ...model,
+          unit: item,
+          number: item == "Mois" ? "30" : "0",
+        } as unknown as T);
       }
 
       if (isOperation(model)) {

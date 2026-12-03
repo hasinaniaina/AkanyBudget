@@ -1,6 +1,6 @@
 import db from "@/database/database";
 import { Operation } from "@/models/operation";
-import { generateId } from "@/utils";
+import { generateId, getIdCurrentUser } from "@/utils";
 
 export function insertOperation(operation: Operation): boolean {
   const id = generateId();
@@ -30,5 +30,18 @@ export function insertOperation(operation: Operation): boolean {
   } catch (error) {
     console.error("Erreur lors de l'insertion du compte :", error);
     return false;
+  }
+}
+
+export function getAllOperation(): Operation[] {
+  const idUser = getIdCurrentUser();
+  try {
+    const operation = db.getAllSync(
+      "SELECT * FROM operation WHERE id_user='" + idUser + "'",
+    );
+    return operation as Operation[];
+  } catch (error) {
+    console.error("Erreur lors de la récupération des opérations :", error);
+    return [];
   }
 }

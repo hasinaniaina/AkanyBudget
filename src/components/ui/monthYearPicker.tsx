@@ -25,7 +25,6 @@ export default function MonthYearPicker({
   const periodYear = Number(periodSplited[1]);
   const periodMonth = DEFAULT_MONTHS_FR.indexOf(periodSplited[0]);
 
-  const currentMonthIndexInArray = new Date().getMonth();
   const currentYear = new Date().getFullYear();
 
   const [year, setYear] = useState<number>(periodYear);
@@ -43,7 +42,9 @@ export default function MonthYearPicker({
   const handleSelectMonth = (monthIndex: number) => {
     setSelectedYear(year);
     setSelectedMonth(monthIndex);
+
     const month = DEFAULT_MONTHS_FR[monthIndex];
+
     setPeriodConcerne(month + " " + year);
     setIsOpen(false);
   };
@@ -99,19 +100,10 @@ export default function MonthYearPicker({
               style={[styles.monthCell, isSelected && styles.monthCellSelected]}
               onPress={() => handleSelectMonth(index)}
               activeOpacity={0.75}
-              disabled={
-                year <= currentYear && index < Number(currentMonthIndexInArray)
-                  ? true
-                  : false
-              }
             >
               <Text
                 style={[
                   styles.monthText,
-                  year <= currentYear &&
-                  index < Number(currentMonthIndexInArray)
-                    ? styles.monthTextDisabled
-                    : styles.monthTextActive,
                   isSelected && styles.monthTextSelected,
                 ]}
               >
