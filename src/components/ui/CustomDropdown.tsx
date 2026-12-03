@@ -10,7 +10,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import CustomSubDropdown from "./customSubDropdown";
 
 interface DropdownMenu {
   menu: string;
@@ -31,10 +30,10 @@ interface CustomDropdownProps<T = string | Budget | Operation | undefined> {
   model?: Budget | Operation;
   isOpen: boolean;
   setIsOpen: () => void;
-  typeField?: "Compte" | "Budget";
+  typeField?: "Compte" | "Budget" | "TransfertFrom" | "TransfertTo";
   isOpenSubMenu?: boolean;
   setIsOpenSubMenu?: (val: boolean) => void;
-  selectedValue: string;
+  selectedValue?: string;
   onSelect: (value: T) => void;
 }
 
@@ -58,7 +57,7 @@ export default function CustomDropdown<
     },
   ];
   const [subMenuOptions, setSubMenuOptions] =
-    useState<subMenu[]>(initSubmenuOption);
+    useState<DropdownMenu[]>(initSubmenuOption);
 
   const setSubMenuOpen = () => {
     setIsOpenSubMenu(false);
@@ -85,6 +84,22 @@ export default function CustomDropdown<
             ...model,
             label_budget: item,
             id_budget: id,
+          } as unknown as T);
+        }
+
+        if (typeField == "TransfertFrom") {
+          onSelect({
+            ...model,
+            from_transfert_label: item,
+            from_transfert: id,
+          } as unknown as T);
+        }
+
+        if (typeField == "TransfertTo") {
+          onSelect({
+            ...model,
+            to_transfert_label: item,
+            to_transfert: id,
           } as unknown as T);
         }
       }
@@ -123,8 +138,6 @@ export default function CustomDropdown<
                           isSelected && styles.selectedDropdownItem,
                         ]}
                         onPress={() => {
-                          console.log(item);
-
                           handleSelect(item.menu, item.id);
                         }}
                         activeOpacity={0.7}
@@ -181,7 +194,7 @@ export default function CustomDropdown<
           </View>
 
           <View>
-            <CustomSubDropdown
+            <CustomDropdown
               options={subMenuOptions}
               isOpen={isOpenSubMenu}
               setIsOpen={setSubMenuOpen}

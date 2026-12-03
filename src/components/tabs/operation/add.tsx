@@ -1,6 +1,9 @@
 import { FontSizes } from "@/constants/theme";
 import { Operation } from "@/models/operation";
+import { insertOperation } from "@/services/operation";
+import { getIdCurrentUser } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Dimensions,
@@ -13,6 +16,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from "react-native";
+import Toast from "react-native-toast-message";
 import Depense from "./add/depense";
 import Revenu from "./add/revenu";
 import Transfert from "./add/transfert";
@@ -28,18 +32,11 @@ export default function CustomBottomSheet({
   onClose,
   onSave,
 }: CustomBottomSheetProps) {
-  const [montant, setMontant] = useState("0");
-  const [categorie, setCategorie] = useState("Salaire");
-  const [date, setDate] = useState("03 / 11 / 2026");
-  const [compte, setCompte] = useState("Mobile Money");
-  const [libelle, setLibelle] = useState("");
-  const [type, setType] = useState<"Dépense" | "Revenu" | "Transfert">(
-    "Dépense",
-  );
+  const [type, setType] = useState<"spent" | "income" | "transfert">("spent");
 
   const initOperation: Operation = {
     id: "",
-    id_user: "",
+    id_user: getIdCurrentUser()!,
     id_compte: "",
     label_compte: "",
     id_budget: "",
@@ -49,6 +46,8 @@ export default function CustomBottomSheet({
     description: "",
     from_transfert: "",
     to_transfert: "",
+    from_transfert_label: "",
+    to_transfert_label: "",
     amount: "",
   };
 
@@ -80,18 +79,52 @@ export default function CustomBottomSheet({
   if (!visible) return null;
 
   const handleSave = () => {
-    console.log(operation);
+    let insertedOperation = false;
 
-    // const newOperation = {
-    //   type,
-    //   montant: parseFloat(montant) || 0,
-    //   categorie,
-    //   date,
-    //   compte,
-    //   libelle,
-    // };
-    // if (onSave) onSave(newOperation);
-    // onClose();
+    if (type == "income" || type == "spent") {
+      if (
+        operation.amount == "" ||
+        operation.id_budget == "" ||
+        operation.id_compte == ""
+      ) {
+        Toast.show({
+          type: "error",
+          text1: "Insertion Invalide",
+          text2: "Tout les champs doivent être rempli.",
+        });
+      } else {
+        const inserted = insertOperation(operation);
+        insertedOperation = inserted && true;
+      }
+    }
+
+    if (type == "transfert") {
+      console.log(operation);
+
+      if (
+        operation.from_transfert == "" ||
+        operation.to_transfert == "" ||
+        operation.amount == ""
+      ) {
+        Toast.show({
+          type: "error",
+          text1: "Insertion Invalide",
+          text2: "Tout les champs doivent être rempli.",
+        });
+      } else {
+        const inserted = insertOperation(operation);
+        insertedOperation = inserted && true;
+      }
+    }
+
+    if (insertedOperation) {
+      Toast.show({
+        type: "success",
+        text1: "Insertion réussi",
+        text2: "L'insertion de l'opération à réussi.",
+      });
+      setOperation({ ...initOperation, type_operation: type });
+    }
   };
 
   return (
@@ -100,7 +133,10 @@ export default function CustomBottomSheet({
       <TouchableOpacity
         style={styles.backdrop}
         activeOpacity={1}
-        onPress={onClose}
+        onPress={() => {
+          router.push("/(tabs)/operation");
+          onClose();
+        }}
       />
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         {/* On applique un padding bottom dynamique équivalent à la hauteur du clavier */}
@@ -133,41 +169,54 @@ export default function CustomBottomSheet({
                   {/* 1. TYPE D'OPÉRATION */}
                   <Text style={styles.label}>TYPE D'OPÉRATION</Text>
                   <View style={styles.typeContainer}>
-                    {(["Dépense", "Revenu", "Transfert"] as const).map(
-                      (item) => {
-                        const isActive = type === item;
-                        return (
-                          <TouchableOpacity
-                            key={item}
+                    {(["spent", "income", "transfert"] as const).map((item) => {
+                      const isActive = type === item;
+                      return (
+                        <TouchableOpacity
+                          key={item}
+                          style={[
+                            styles.typeButton,
+                            isActive && styles.activeTypeButton,
+                          ]}
+                          onPress={() => {
+                            setOperation({
+                              ...initOperation,
+                              type_operation: item,
+                            });
+                            setType(item);
+                          }}
+                          activeOpacity={0.8}
+                        >
+                          <Text
                             style={[
-                              styles.typeButton,
-                              isActive && styles.activeTypeButton,
+                              styles.typeText,
+                              isActive && styles.activeTypeText,
                             ]}
-                            onPress={() => setType(item)}
-                            activeOpacity={0.8}
                           >
-                            <Text
-                              style={[
-                                styles.typeText,
-                                isActive && styles.activeTypeText,
-                              ]}
-                            >
-                              {item}
-                            </Text>
-                          </TouchableOpacity>
-                        );
-                      },
-                    )}
+                            {item == "spent" && "Dépenses"}
+                            {item == "income" && "Revenues"}
+                            {item == "transfert" && "Transfert"}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
                   </View>
 
-                  {type == "Dépense" && (
+                  {type == "spent" && (
                     <Depense
                       operation={operation}
                       setOperation={setOperation}
                     />
                   )}
-                  {type == "Revenu" && <Revenu />}
-                  {type == "Transfert" && <Transfert />}
+                  {type == "income" && (
+                    <Revenu operation={operation} setOperation={setOperation} />
+                  )}
+                  {type == "transfert" && (
+                    <Transfert
+                      operation={operation}
+                      setOperation={setOperation}
+                    />
+                  )}
 
                   {/* BOUTON DE VALIDATION */}
                   <TouchableOpacity

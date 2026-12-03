@@ -1,6 +1,9 @@
-import CustomTypeTransfertDropdown from "@/components/ui/customTypeTransfertDropdown";
+import CustomDropdown from "@/components/ui/CustomDropdown";
 import DatePickerField from "@/components/ui/datePickerField";
 import { FontSizes } from "@/constants/theme";
+import { DropdownMenu } from "@/interface/DropdownMenu";
+import { Operation } from "@/models/operation";
+import { getAllComptes } from "@/services/compte";
 import { formatDate } from "@/utils";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useState } from "react";
@@ -17,12 +20,15 @@ interface IsOpenInterface {
   to: boolean;
 }
 
-interface DropdownMenu {
-  menu: string;
-  submenu?: string[];
-}
+export default function Transfert({
+  operation,
+  setOperation,
+}: {
+  operation: Operation;
+  setOperation: (val: Operation) => void;
+}) {
+  const comptes = getAllComptes();
 
-export default function Transfert() {
   const [montant, setMontant] = useState("0 Ar");
   const [description, setDescription] = useState("");
 
@@ -30,21 +36,53 @@ export default function Transfert() {
   const [selectedDate, setSelectedDate] = useState(currentDate);
   const [modalVisible, setModalVisible] = useState(false);
 
-  const [selectedFrom, setSelectedFrom] = useState<string>("Compte bancaire");
-  const [selectedTo, setSelectedTo] = useState<string>("Mobile money");
   const [isOpen, setIsOpen] = useState<IsOpenInterface>({
     from: false,
     to: false,
   });
   const [isSubMenuOpen, setIsSubMenuOpen] = useState<boolean>(false);
 
-  const options: DropdownMenu[] = [
-    { menu: "Compte bancaire" },
-    {
-      menu: "Mobile Money",
-      submenu: ["Orange money", "Airtel money", "Mvola"],
-    },
-  ];
+  let compteOptions: DropdownMenu[] = [];
+  let menuFind = false;
+
+  comptes.map((compte) => {
+    const compteSplited = compte.name.split("_");
+    if (compteSplited[1] == "checkingAccount") {
+      compteOptions.push({ menu: "Banque", id: compte.id });
+    }
+
+    if (compteSplited[0] == "mobileMoney" && !menuFind) {
+      compteOptions.push({ menu: "Mobile Money", submenu: [] });
+      menuFind = true;
+    }
+
+    if (menuFind) {
+      if (compteSplited[0] == "mobileMoney") {
+        const lastIndex = compteOptions.length - 1;
+
+        if (compteSplited[1] == "mvola") {
+          compteOptions[lastIndex].submenu?.push({
+            menu: "Mvola",
+            id: compte.id,
+          });
+        }
+
+        if (compteSplited[1] == "airtelMoney") {
+          compteOptions[lastIndex].submenu?.push({
+            menu: "Airtel money",
+            id: compte.id,
+          });
+        }
+
+        if (compteSplited[1] == "orangeMoney") {
+          compteOptions[lastIndex].submenu?.push({
+            menu: "Orange money",
+            id: compte.id,
+          });
+        }
+      }
+    }
+  });
   return (
     <>
       {/* 1. TYPE DE TRANSFERT */}
@@ -109,20 +147,22 @@ export default function Transfert() {
         </View>
         <View style={styles.accountInfo}>
           <Text style={styles.accountLabel}>De</Text>
-          <Text style={styles.accountValue}>{selectedFrom}</Text>
+          <Text style={styles.accountValue}>
+            {operation.from_transfert_label}
+          </Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color="#A0AAB2" />
       </TouchableOpacity>
-      <CustomTypeTransfertDropdown
-        options={options}
+      <CustomDropdown
+        options={compteOptions}
+        selectedValue={operation.from_transfert_label}
         isOpen={isOpen.from}
-        setIsOpen={() => {
-          setIsOpen({ ...isOpen, from: !isOpen.from });
-        }}
+        model={operation}
         isOpenSubMenu={isSubMenuOpen}
+        typeField="TransfertFrom"
         setIsOpenSubMenu={setIsSubMenuOpen}
-        selectedValue={selectedFrom}
-        onSelect={setSelectedFrom}
+        setIsOpen={() => setIsOpen({ ...isOpen, from: !isOpen.from })}
+        onSelect={setOperation}
       />
 
       {/* 3. COMPTE DESTINATION ("VERS") */}
@@ -142,20 +182,22 @@ export default function Transfert() {
         </View>
         <View style={styles.accountInfo}>
           <Text style={styles.accountLabel}>Vers</Text>
-          <Text style={styles.accountValue}>{selectedTo}</Text>
+          <Text style={styles.accountValue}>
+            {operation.to_transfert_label}
+          </Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color="#A0AAB2" />
       </TouchableOpacity>
-      <CustomTypeTransfertDropdown
-        options={options}
+      <CustomDropdown
+        options={compteOptions}
+        selectedValue={operation.to_transfert_label}
         isOpen={isOpen.to}
-        setIsOpen={() => {
-          setIsOpen({ ...isOpen, to: !isOpen.to });
-        }}
+        model={operation}
         isOpenSubMenu={isSubMenuOpen}
+        typeField="TransfertTo"
         setIsOpenSubMenu={setIsSubMenuOpen}
-        selectedValue={selectedTo}
-        onSelect={setSelectedTo}
+        setIsOpen={() => setIsOpen({ ...isOpen, to: !isOpen.to })}
+        onSelect={setOperation}
       />
 
       {/* 4. MONTANT */}
@@ -164,8 +206,10 @@ export default function Transfert() {
         <TextInput
           style={styles.input}
           keyboardType="numeric"
-          value={montant}
-          onChangeText={setMontant}
+          value={operation.amount}
+          onChangeText={(amount) =>
+            setOperation({ ...operation, amount: amount })
+          }
           placeholder="0 Ar"
           placeholderTextColor="#A0AAB2"
         />

@@ -1,7 +1,10 @@
 import CustomDropdown from "@/components/ui/CustomDropdown";
 import DatePickerField from "@/components/ui/datePickerField";
 import { FontSizes } from "@/constants/theme";
+import { DropdownMenu } from "@/interface/DropdownMenu";
+import { Operation } from "@/models/operation";
 import { getAllBudget } from "@/services/budget";
+import { getAllComptes } from "@/services/compte";
 import { formatDate } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
@@ -18,30 +21,67 @@ interface isOpenInterface {
   compte: boolean;
 }
 
-interface DropdownMenu {
-  menu: string;
-  submenu?: string[];
-}
-
-export default function Revenu() {
-  const userBudget = getAllBudget();
+export default function Revenu({
+  operation,
+  setOperation,
+}: {
+  operation: Operation;
+  setOperation: (val: Operation) => void;
+}) {
+  const budgets = getAllBudget();
+  const comptes = getAllComptes();
 
   let categorieOptions: DropdownMenu[] = [];
-  let compteOptions: DropdownMenu[] = [
-    { menu: "Espèce" },
-    { menu: "Banque" },
-    {
-      menu: "Mobile money",
-      submenu: ["Orange money", "Airtel money", "Mvola"],
-    },
-  ];
+  let compteOptions: DropdownMenu[] = [];
 
-  userBudget.map((budget) => {
-    categorieOptions.push({ menu: budget.label });
+  let menuFind = false;
+
+  comptes.map((compte) => {
+    const compteSplited = compte.name.split("_");
+    if (compteSplited[1] == "wallet") {
+      compteOptions.push({ menu: "Espèce", id: compte.id });
+    }
+
+    if (compteSplited[1] == "checkingAccount") {
+      compteOptions.push({ menu: "Banque", id: compte.id });
+    }
+
+    if (compteSplited[0] == "mobileMoney" && !menuFind) {
+      compteOptions.push({ menu: "Mobile Money", submenu: [] });
+      menuFind = true;
+    }
+
+    if (menuFind) {
+      if (compteSplited[0] == "mobileMoney") {
+        const lastIndex = compteOptions.length - 1;
+
+        if (compteSplited[1] == "mvola") {
+          compteOptions[lastIndex].submenu?.push({
+            menu: "Mvola",
+            id: compte.id,
+          });
+        }
+
+        if (compteSplited[1] == "airtelMoney") {
+          compteOptions[lastIndex].submenu?.push({
+            menu: "Airtel money",
+            id: compte.id,
+          });
+        }
+
+        if (compteSplited[1] == "orangeMoney") {
+          compteOptions[lastIndex].submenu?.push({
+            menu: "Orange money",
+            id: compte.id,
+          });
+        }
+      }
+    }
   });
 
-  const [montant, setMontant] = useState("0");
-  const [libelle, setLibelle] = useState("");
+  budgets.map((budget) => {
+    categorieOptions.push({ menu: budget.label, id: budget.id });
+  });
 
   const options = {
     categorie: categorieOptions,
@@ -53,9 +93,6 @@ export default function Revenu() {
     compte: false,
   });
   const [isSubMenuOpen, setIsSubMenuOpen] = useState<boolean>(false);
-
-  const [selectedCategorie, setSelecteCategorie] = useState<string>();
-  const [selectedCompte, setSelectedCompte] = useState<string>();
 
   const placeholder = "Sélectionner...";
   const currentDate = new Date().toISOString().split("T")[0];
@@ -70,8 +107,10 @@ export default function Revenu() {
         <TextInput
           style={styles.amountInput}
           keyboardType="numeric"
-          value={montant}
-          onChangeText={setMontant}
+          value={operation.amount}
+          onChangeText={(amount) =>
+            setOperation({ ...operation, amount: amount })
+          }
           placeholder="0"
           placeholderTextColor="#A0AAB2"
           textAlignVertical="center"
@@ -95,10 +134,10 @@ export default function Revenu() {
         <Text
           style={[
             styles.selectText,
-            !selectedCategorie && styles.placeholderText,
+            !operation.label_budget && styles.placeholderText,
           ]}
         >
-          {selectedCategorie || placeholder}
+          {operation.label_budget || placeholder}
         </Text>
         <Ionicons
           name={isOpen.categorie ? "chevron-up" : "chevron-down"}
@@ -110,11 +149,13 @@ export default function Revenu() {
       <CustomDropdown
         options={options.categorie}
         selectedValue={placeholder}
+        model={operation}
+        typeField="Budget"
         isOpen={isOpen.categorie}
         setIsOpen={() => {
           setIsOpen({ ...isOpen, categorie: !isOpen.categorie });
         }}
-        onSelect={setSelecteCategorie}
+        onSelect={setOperation}
       />
 
       {/* 4. DATE ET COMPTE */}
@@ -158,10 +199,10 @@ export default function Revenu() {
             <Text
               style={[
                 styles.selectText,
-                !selectedCompte && styles.placeholderText,
+                !operation.label_compte && styles.placeholderText,
               ]}
             >
-              {selectedCompte || placeholder}
+              {operation.label_compte || placeholder}
             </Text>
             <Ionicons
               name={isOpen.compte ? "chevron-up" : "chevron-down"}
@@ -173,10 +214,12 @@ export default function Revenu() {
             options={options.compte}
             selectedValue={placeholder}
             isOpen={isOpen.compte}
+            model={operation}
             isOpenSubMenu={isSubMenuOpen}
+            typeField="Compte"
             setIsOpenSubMenu={setIsSubMenuOpen}
             setIsOpen={() => setIsOpen({ ...isOpen, compte: !isOpen.compte })}
-            onSelect={setSelectedCompte}
+            onSelect={setOperation}
           />
         </View>
       </View>
@@ -188,8 +231,10 @@ export default function Revenu() {
           style={styles.textInput}
           placeholder="Ex: Course Supermarché, Prime..."
           placeholderTextColor="#A0AAB2"
-          value={libelle}
-          onChangeText={setLibelle}
+          value={operation.description}
+          onChangeText={(description) =>
+            setOperation({ ...operation, description: description })
+          }
         />
       </View>
     </>

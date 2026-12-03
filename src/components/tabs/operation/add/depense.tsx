@@ -1,6 +1,7 @@
 import CustomDropdown from "@/components/ui/CustomDropdown";
 import DatePickerField from "@/components/ui/datePickerField";
 import { FontSizes } from "@/constants/theme";
+import { DropdownMenu } from "@/interface/DropdownMenu";
 import { Operation } from "@/models/operation";
 import { getAllBudget } from "@/services/budget";
 import { getAllComptes } from "@/services/compte";
@@ -19,15 +20,6 @@ import {
 interface isOpenInterface {
   categorie: boolean;
   compte: boolean;
-}
-
-interface DropdownMenu {
-  menu: string;
-  id?: string;
-  submenu?: {
-    menu: string;
-    id: string;
-  }[];
 }
 
 export default function Depense({

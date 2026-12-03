@@ -10,6 +10,8 @@ export interface Operation {
   description: string;
   from_transfert?: string;
   to_transfert?: string;
+  from_transfert_label?: string;
+  to_transfert_label?: string;
   amount: string;
 }
 
@@ -28,7 +30,11 @@ export function isOperation(value: unknown): value is Operation {
   const hasValidOptionalTransferFields =
     (obj.from_transfert === undefined ||
       typeof obj.from_transfert === "string") &&
-    (obj.to_transfert === undefined || typeof obj.to_transfert === "string");
+    (obj.to_transfert === undefined || typeof obj.to_transfert === "string") &&
+    (obj.from_transfert_label === undefined ||
+      typeof obj.from_transfert_label === "string") &&
+    (obj.to_transfert_label === undefined ||
+      typeof obj.to_transfert_label === "string");
 
   return (
     typeof obj.id === "string" &&
