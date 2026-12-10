@@ -24,7 +24,7 @@ import Toast from "react-native-toast-message";
 
 export default function VerifyEmailScreen() {
   const { userParams, view } = useLocalSearchParams();
-  const user: User = JSON.parse(userParams as string);
+  let user: User = JSON.parse(userParams as string);
   const [code, setCode] = useState(["", "", "", "", "", ""]);
   const inputRefs = useRef<Array<TextInput | null>>([]);
 
@@ -39,8 +39,10 @@ export default function VerifyEmailScreen() {
       deleteLastVerificationCode();
 
       if (view == "createAccount") {
-        const unique_id = generateId();
-        user.id = unique_id;
+        user = {
+          ...user,
+          id: generateId(),
+        };
 
         insertUser(user);
         saveUserSession(user.id!);

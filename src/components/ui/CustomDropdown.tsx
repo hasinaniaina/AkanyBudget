@@ -65,10 +65,10 @@ export default function CustomDropdown<
   };
 
   const handleSelect = (item: string, id?: string) => {
+    console.log(model);
+
     if (model) {
       if (isBudget(model)) {
-        console.log(item);
-
         onSelect({
           ...model,
           unit: item,

@@ -5,7 +5,7 @@ import ListIcon from "@/components/ui/listIcon";
 import MonthYearPicker from "@/components/ui/monthYearPicker";
 import { DEFAULT_MONTHS_FR } from "@/constants/month";
 import { FieldsColors, FontSizes, PaddingBottom } from "@/constants/theme";
-import { useModalStore } from "@/hooks/useModalStore";
+import { useStore } from "@/hooks/useStore";
 import { Budget } from "@/models/budget";
 import { insertBudget, updateBudget } from "@/services/budget";
 import { generateId, parseBoolean } from "@/utils";
@@ -14,13 +14,13 @@ import { router, useLocalSearchParams } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import React, { useEffect, useState } from "react";
 import {
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    ScrollView,
+    StyleSheet,
+    Switch,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
@@ -87,7 +87,7 @@ export default function CategoryFormScreen() {
     isModalCategorieIconOpen,
     closeCategorieIconModal,
     openCategorieIconModal,
-  } = useModalStore();
+  } = useStore();
 
   const saveBudget = () => {
     budget.id_user = idUserConnected!;

@@ -1,4 +1,6 @@
 import { FieldsColors, FontSizes } from "@/constants/theme";
+import { Budget } from "@/models/budget";
+import { Operation } from "@/models/operation";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import {
@@ -12,11 +14,11 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // Types pour les opérations
-interface Operation {
+interface OperationJoinBudget {
   id: string;
   title: string;
   category: string;
-  type: "revenu" | "depense" | "transfert";
+  type: "spent" | "income" | "transfert";
   amount: string;
   date: string;
   icon: string;
@@ -24,67 +26,51 @@ interface Operation {
   iconColor: string;
 }
 
-const OPERATIONS_DATA: Operation[] = [
-  {
-    id: "1",
-    title: "Salaire",
-    category: "Revenu • Banque",
-    type: "revenu",
-    amount: "+ 1 200 000 Ar",
-    date: "12 déc. 2026",
-    icon: "arrow-down",
-    iconBg: "#D4E8DE",
-    iconColor: FieldsColors.green,
-  },
-  {
-    id: "2",
-    title: "Courses alimentaires",
-    category: "Dépense • Espèces",
-    type: "depense",
-    amount: "- 145 000 Ar",
-    date: "11 déc. 2026",
-    icon: "cart-outline",
-    iconBg: "#F3D5F6",
-    iconColor: "#9C27B0",
-  },
-  {
-    id: "3",
-    title: "Transfert Mobile Money",
-    category: "Transfert • Mobile Money",
-    type: "transfert",
-    amount: "- 50 000 Ar",
-    date: "10 déc. 2026",
-    icon: "swap-horizontal",
-    iconBg: "#FFE0B2",
-    iconColor: "#EF6C00",
-  },
-  {
-    id: "4",
-    title: "Frais de santé",
-    category: "Dépense • Banque",
-    type: "depense",
-    amount: "- 80 000 Ar",
-    date: "09 déc. 2026",
-    icon: "medical-outline",
-    iconBg: "#D1C4E9",
-    iconColor: "#512DA8",
-  },
-  {
-    id: "5",
-    title: "Vente produits",
-    category: "Revenu • Mobile Money",
-    type: "revenu",
-    amount: "+ 320 000 Ar",
-    date: "08 déc. 2026",
-    icon: "basket-outline",
-    iconBg: "#FFE0B2",
-    iconColor: "#EF6C00",
-  },
-];
+const initOperationJoinBudget: OperationJoinBudget = {
+  id: "",
+  title: "",
+  category: "",
+  type: "income",
+  amount: "",
+  date: "",
+  icon: "",
+  iconBg: "",
+  iconColor: FieldsColors.green,
+};
 
-export default function Tous() {
+export default function Tous({
+  operations,
+  budgets,
+}: {
+  operations: Operation[];
+  budgets: Budget[];
+}) {
+  let operationJoinBudgetTab: OperationJoinBudget[] = [];
+
+  budgets.map((budget) => {
+    operations.map((operation) => {
+      if (operation.id_budget == budget.id) {
+        let operationJoinBudget: OperationJoinBudget = {
+          ...initOperationJoinBudget,
+          icon: budget.icon,
+          iconBg: budget.icon_background_color,
+          iconColor: "#FFF",
+          amount: operation.amount,
+          date: operation.date,
+          type: operation.type_operation,
+          title: budget.label,
+          category: operation.to_transfert!,
+          id: operation.id,
+        };
+
+        operationJoinBudgetTab.push(operationJoinBudget);
+      }
+    });
+  });
+
   const [searchQuery, setSearchQuery] = useState("");
-  const renderItem = ({ item }: { item: Operation }) => (
+
+  const renderItem = ({ item }: { item: OperationJoinBudget }) => (
     <View style={styles.operationItem}>
       <View style={[styles.iconContainer, { backgroundColor: item.iconBg }]}>
         <Ionicons name={item.icon as any} size={20} color={item.iconColor} />
@@ -97,10 +83,10 @@ export default function Tous() {
         <Text
           style={[
             styles.operationAmount,
-            item.type === "revenu" ? styles.textGreen : styles.textRed,
+            item.type === "income" ? styles.textGreen : styles.textRed,
           ]}
         >
-          {item.amount}
+          {item.type === "income" ? "+" + item.amount : "-" + item.amount}
         </Text>
         <Text style={styles.operationDate}>{item.date}</Text>
       </View>
@@ -160,11 +146,12 @@ export default function Tous() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.listContainer}>
-          {OPERATIONS_DATA.map((item) => (
-            <React.Fragment key={item.id}>
-              {renderItem({ item })}
-            </React.Fragment>
-          ))}
+          {operationJoinBudgetTab?.length > 0 &&
+            operationJoinBudgetTab.map((item) => (
+              <React.Fragment key={item.id}>
+                {renderItem({ item })}
+              </React.Fragment>
+            ))}
         </View>
       </ScrollView>
     </SafeAreaView>

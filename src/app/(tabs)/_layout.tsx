@@ -4,12 +4,12 @@ import { useColorScheme } from "react-native";
 
 import AppTabs from "@/components/app-tabs";
 import AddOperationModal from "@/components/tabs/operation/add";
-import { useModalStore } from "@/hooks/useModalStore";
+import { useStore } from "@/hooks/useStore";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function TabLayout() {
-  const { isModalNewOperationOpen, closeNewOperationModal } = useModalStore();
+  const { isModalNewOperationOpen, closeNewOperationModal } = useStore();
   const colorScheme = useColorScheme();
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>

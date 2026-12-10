@@ -16,9 +16,12 @@ interface ModalState {
 
   openOperationCategorieModal: () => void;
   closeOperationSourceModal: () => void;
+
+  refreshVersion: number;
+  refreshOperations: () => void;
 }
 
-export const useModalStore = create<ModalState>((set) => ({
+export const useStore = create<ModalState>((set) => ({
   isModalNewOperationOpen: false,
 
   isModalCategorieIconOpen: false,
@@ -36,4 +39,8 @@ export const useModalStore = create<ModalState>((set) => ({
   openOperationCategorieModal: () =>
     set({ isModalOperationCategorieOpen: true }),
   closeOperationSourceModal: () => set({ isModalOperationCompteOpen: true }),
+
+  refreshVersion: 0,
+  refreshOperations: () =>
+    set((state) => ({ refreshVersion: state.refreshVersion + 1 })),
 }));

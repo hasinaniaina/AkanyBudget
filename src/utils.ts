@@ -142,6 +142,5 @@ export const formatAmount = (value: number, currency = "Ar"): string => {
 };
 
 export function getIdCurrentUser() {
-  const idUserConnected = SecureStore.getItem("logged_user_id");
-  return idUserConnected;
+  return SecureStore.getItem("logged_user_id");
 }

@@ -1,11 +1,11 @@
 import { FontSizes } from "@/constants/theme";
+import { useStore } from "@/hooks/useStore";
 import { Compte } from "@/models/compte";
 import { Operation } from "@/models/operation";
 import { getAllComptes, updateCompte } from "@/services/compte";
 import { insertOperation } from "@/services/operation";
 import { getIdCurrentUser } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Dimensions,
@@ -29,29 +29,30 @@ interface CustomBottomSheetProps {
   onSave?: (operation: any) => void;
 }
 
+const initOperation: Operation = {
+  id: "",
+  id_user: getIdCurrentUser()!,
+  id_compte: "",
+  label_compte: "",
+  id_budget: "",
+  label_budget: "",
+  type_operation: "spent",
+  date: new Date().toLocaleDateString(),
+  description: "",
+  from_transfert: "",
+  to_transfert: "",
+  from_transfert_label: "",
+  to_transfert_label: "",
+  amount: "",
+};
+
 export default function CustomBottomSheet({
   visible,
   onClose,
   onSave,
 }: CustomBottomSheetProps) {
+  const refreshOperations = useStore((s) => s.refreshOperations);
   const [type, setType] = useState<"spent" | "income" | "transfert">("spent");
-
-  const initOperation: Operation = {
-    id: "",
-    id_user: getIdCurrentUser()!,
-    id_compte: "",
-    label_compte: "",
-    id_budget: "",
-    label_budget: "",
-    type_operation: "spent",
-    date: "",
-    description: "",
-    from_transfert: "",
-    to_transfert: "",
-    from_transfert_label: "",
-    to_transfert_label: "",
-    amount: "",
-  };
 
   const [operation, setOperation] = useState<Operation>(initOperation);
 
@@ -86,7 +87,7 @@ export default function CustomBottomSheet({
     let allComptes = getAllComptes();
     let updatedCompte = false;
 
-    const initCompte: Compte = {
+    let initCompte: Compte = {
       id: "",
       id_user: "",
       name: "",
@@ -114,12 +115,18 @@ export default function CustomBottomSheet({
               amount = Number(compte.amount) + Number(operation.amount);
             }
 
-            ((initCompte.id = compte.id),
-              (initCompte.id_user = compte.id_user),
-              (initCompte.name = compte.name),
-              (initCompte.amount = String(amount)));
+            initCompte = {
+              ...initCompte,
+              id: compte.id,
+              id_user: compte.id_user,
+              name: compte.name,
+              amount: String(amount),
+            };
 
             updatedCompte = updateCompte(initCompte);
+            setTimeout(() => {
+              refreshOperations();
+            }, 500);
           }
         });
       }
@@ -142,23 +149,34 @@ export default function CustomBottomSheet({
         allComptes.map((compte) => {
           if (operation.from_transfert == compte.id) {
             amount_from = Number(compte.amount) - Number(operation.amount);
-            ((initCompte.id = compte.id),
-              (initCompte.id_user = compte.id_user),
-              (initCompte.name = compte.name),
-              (initCompte.amount = String(amount_from)));
+
+            initCompte = {
+              ...initCompte,
+              id: compte.id,
+              id_user: compte.id_user,
+              name: compte.name,
+              amount: String(amount_from),
+            };
 
             updatedCompte = updateCompte(initCompte);
           }
 
           if (operation.to_transfert == compte.id) {
             amount_to = Number(compte.amount) + Number(operation.amount);
-            ((initCompte.id = compte.id),
-              (initCompte.id_user = compte.id_user),
-              (initCompte.name = compte.name),
-              (initCompte.amount = String(amount_to)));
+            initCompte = {
+              ...initCompte,
+              id: compte.id,
+              id_user: compte.id_user,
+              name: compte.name,
+              amount: String(amount_to),
+            };
 
             updatedCompte = updateCompte(initCompte);
           }
+
+          setTimeout(() => {
+            refreshOperations();
+          }, 500);
         });
       }
     }
@@ -179,14 +197,7 @@ export default function CustomBottomSheet({
   return (
     <>
       {/* Arrière-plan sombre cliquable */}
-      <TouchableOpacity
-        style={styles.backdrop}
-        activeOpacity={1}
-        onPress={() => {
-          router.push("/(tabs)/operation");
-          onClose();
-        }}
-      />
+      <TouchableOpacity style={styles.backdrop} activeOpacity={1} />
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         {/* On applique un padding bottom dynamique équivalent à la hauteur du clavier */}
         <View
@@ -203,7 +214,9 @@ export default function CustomBottomSheet({
                   <Text style={styles.title}>Nouvelle Opération</Text>
                   <TouchableOpacity
                     style={styles.closeButton}
-                    onPress={onClose}
+                    onPress={() => {
+                      onClose();
+                    }}
                     activeOpacity={0.7}
                   >
                     <Ionicons name="close" size={18} color="#557065" />

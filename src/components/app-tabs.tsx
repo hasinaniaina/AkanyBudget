@@ -1,13 +1,13 @@
 import { FieldsColors as COLORS } from "@/constants/theme";
-import { useModalStore } from "@/hooks/useModalStore";
+import { useStore } from "@/hooks/useStore";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
 
 export default function TabLayout() {
-  const isModalNewOperationOpen = useModalStore(
+  const isModalNewOperationOpen = useStore(
     (state) => state.isModalNewOperationOpen,
   );
-  const isModalCategorieIconOpen = useModalStore(
+  const isModalCategorieIconOpen = useStore(
     (state) => state.isModalCategorieIconOpen,
   );
   return (

@@ -7,14 +7,19 @@ import {
   FieldsColors,
   FontSizes,
 } from "@/constants/theme";
-import { useModalStore } from "@/hooks/useModalStore";
+import { useStore } from "@/hooks/useStore";
+import { Budget } from "@/models/budget";
+import { Operation } from "@/models/operation";
+import { getAllBudget } from "@/services/budget";
+import { getAllOperation } from "@/services/operation";
+import { getIdCurrentUser } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // Types pour les opérations
-interface Operation {
+interface OperationInterface {
   id: string;
   title: string;
   category: string;
@@ -27,15 +32,38 @@ interface Operation {
 }
 
 export default function OperationsScreen() {
-  const {
-    isModalNewOperationOpen,
-    openNewOperationModal,
-    closeNewOperationModal,
-  } = useModalStore();
+  const { isModalNewOperationOpen, openNewOperationModal } = useStore();
+  const refreshVersion = useStore((s) => s.refreshVersion);
+
+  const initOperation: Operation = {
+    id: "",
+    id_user: getIdCurrentUser()!,
+    id_compte: "",
+    label_compte: "",
+    id_budget: "",
+    label_budget: "",
+    type_operation: "spent",
+    date: "",
+    description: "",
+    from_transfert: "",
+    to_transfert: "",
+    from_transfert_label: "",
+    to_transfert_label: "",
+    amount: "",
+  };
+  const [budgets, setBudgets] = useState<Budget[]>([]);
+  const [operations, setOperations] = useState<Operation[]>([]);
+
+  useEffect(() => {
+    const allOperation = getAllOperation();
+    const allBudget = getAllBudget();
+    setOperations(allOperation);
+    setBudgets(allBudget);
+  }, [refreshVersion]);
 
   const [activeTab, setActiveTab] = useState<
-    "toutes" | "revenus" | "depenses" | "transfert"
-  >("toutes");
+    "all" | "income" | "spent" | "transfert"
+  >("all");
 
   return (
     <>
@@ -46,13 +74,13 @@ export default function OperationsScreen() {
         {/* Onglets de filtrage (Toutes / Revenus / Dépenses) */}
         <View style={styles.tabsContainer}>
           <TouchableOpacity
-            style={[styles.tab, activeTab === "toutes" && styles.activeTab]}
-            onPress={() => setActiveTab("toutes")}
+            style={[styles.tab, activeTab === "all" && styles.activeTab]}
+            onPress={() => setActiveTab("all")}
           >
             <Text
               style={[
                 styles.tabText,
-                activeTab === "toutes" && styles.activeTabText,
+                activeTab === "all" && styles.activeTabText,
               ]}
             >
               Toutes
@@ -60,13 +88,13 @@ export default function OperationsScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.tab, activeTab === "revenus" && styles.activeTab]}
-            onPress={() => setActiveTab("revenus")}
+            style={[styles.tab, activeTab === "income" && styles.activeTab]}
+            onPress={() => setActiveTab("income")}
           >
             <Text
               style={[
                 styles.tabText,
-                activeTab === "revenus" && styles.activeTabText,
+                activeTab === "income" && styles.activeTabText,
               ]}
             >
               Revenus
@@ -74,13 +102,13 @@ export default function OperationsScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.tab, activeTab === "depenses" && styles.activeTab]}
-            onPress={() => setActiveTab("depenses")}
+            style={[styles.tab, activeTab === "spent" && styles.activeTab]}
+            onPress={() => setActiveTab("spent")}
           >
             <Text
               style={[
                 styles.tabText,
-                activeTab === "depenses" && styles.activeTabText,
+                activeTab === "spent" && styles.activeTabText,
               ]}
             >
               Dépenses
@@ -101,9 +129,11 @@ export default function OperationsScreen() {
           </TouchableOpacity>
         </View>
 
-        {activeTab == "toutes" && <Tous />}
-        {activeTab == "revenus" && <Revenue />}
-        {activeTab == "depenses" && <Depense />}
+        {activeTab == "all" && operations && budgets && (
+          <Tous operations={operations} budgets={budgets} />
+        )}
+        {activeTab == "income" && <Revenue />}
+        {activeTab == "spent" && <Depense />}
         {activeTab == "transfert" && <Transfert />}
 
         {/* Bouton Flottant (+) en bas à droite */}
