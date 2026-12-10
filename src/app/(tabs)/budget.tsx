@@ -100,8 +100,6 @@ export default function BudgetsScreen() {
         }
       });
 
-      console.log(budgets);
-
       setUserBudgets(showAllList ? budgets : userBudgetsPeriodConcern);
 
       setTotalAmount(totalAmount);

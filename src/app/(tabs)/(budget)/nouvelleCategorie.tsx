@@ -14,13 +14,13 @@ import { router, useLocalSearchParams } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import React, { useEffect, useState } from "react";
 import {
-    ScrollView,
-    StyleSheet,
-    Switch,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
@@ -51,6 +51,7 @@ let initBudget: Budget = {
 };
 
 export default function CategoryFormScreen() {
+  const refreshOperations = useStore((s) => s.refreshOperations);
   const { budgetParam } = useLocalSearchParams();
 
   const parsedBudget: Budget | undefined = React.useMemo(() => {
@@ -126,6 +127,8 @@ export default function CategoryFormScreen() {
       const isInserted = updateBudget(budget);
 
       if (isInserted) {
+        refreshOperations();
+
         Toast.show({
           type: "success",
           text1: "Édition réussi",
