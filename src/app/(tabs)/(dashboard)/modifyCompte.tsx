@@ -175,7 +175,6 @@ export default function InitialBalanceScreen() {
     if (allCompte.length > 0) {
       comptes.map((compte) => {
         const updated = updateCompte(compte);
-        console.log("update", compte);
 
         if (updated) {
           Toast.show({
@@ -244,7 +243,9 @@ export default function InitialBalanceScreen() {
         <TextInput
           style={styles.textInput}
           value={String(balances[section][field])}
-          onChangeText={(text) => updateField(section, field, text)}
+          onChangeText={(text) => {
+            updateField(section, field, text);
+          }}
           placeholder={placeholder}
           placeholderTextColor="#b8b8b8ff"
           keyboardType="numeric"

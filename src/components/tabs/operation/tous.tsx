@@ -2,6 +2,7 @@ import { FieldsColors, FontSizes } from "@/constants/theme";
 import { Budget } from "@/models/budget";
 import { Operation } from "@/models/operation";
 import { Source } from "@/models/source";
+import { formatAmount } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import {
@@ -15,7 +16,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // Types pour les opérations
-interface OperationJoinOtherTable {
+interface OperationJoinOtherTableInterface {
   id: string;
   title: string;
   category: string;
@@ -28,7 +29,7 @@ interface OperationJoinOtherTable {
   description: string;
 }
 
-const initOperationJoinOtherTable: OperationJoinOtherTable = {
+const initOperationJoinOtherTable: OperationJoinOtherTableInterface = {
   id: "",
   title: "",
   category: "",
@@ -50,49 +51,58 @@ export default function Tous({
   budgets: Budget[];
   sources: Source[];
 }) {
-  let OperationJoinOtherTableTab: OperationJoinOtherTable[] = [];
+  let OperationJoinOtherTableTab: OperationJoinOtherTableInterface[] = [];
+
+  let totalSpent = 0;
+  let totalIncome = 0;
+  let totalTransfert = 0;
 
   operations.map((operation) => {
     budgets.map((budget) => {
       if (operation.id_budget == budget.id) {
-        let OperationJoinOtherTable: OperationJoinOtherTable = {
-          ...initOperationJoinOtherTable,
-          icon: budget.icon,
-          iconBg: budget.icon_background_color,
-          iconColor: "#FFF",
-          amount: operation.amount,
-          date: operation.date,
-          type: operation.type_operation,
-          title: budget.label,
-          category: operation.to_transfert!,
-          id: operation.id,
-          description: operation.description,
-        };
+        let OperationJoinOtherTableInterface: OperationJoinOtherTableInterface =
+          {
+            ...initOperationJoinOtherTable,
+            icon: budget.icon,
+            iconBg: budget.icon_background_color,
+            iconColor: "#FFF",
+            amount: operation.amount,
+            date: operation.date,
+            type: operation.type_operation,
+            title: budget.label,
+            category: operation.to_transfert!,
+            id: operation.id,
+            description: operation.description,
+          };
 
-        OperationJoinOtherTableTab.push(OperationJoinOtherTable);
+        totalSpent += Number(operation.amount);
+        OperationJoinOtherTableTab.push(OperationJoinOtherTableInterface);
       }
     });
 
     sources.map((source) => {
       if (operation.id_source == source.id) {
-        let OperationJoinOtherTable: OperationJoinOtherTable = {
-          ...initOperationJoinOtherTable,
-          icon: source.icon_url,
-          iconBg: FieldsColors.green,
-          iconColor: "#FFF",
-          amount: operation.amount,
-          date: operation.date,
-          type: operation.type_operation,
-          title: source.label,
-          id: operation.id,
-          description: operation.description,
-        };
-        OperationJoinOtherTableTab.push(OperationJoinOtherTable);
+        let OperationJoinOtherTableInterface: OperationJoinOtherTableInterface =
+          {
+            ...initOperationJoinOtherTable,
+            icon: source.icon_url,
+            iconBg: FieldsColors.green,
+            iconColor: "#FFF",
+            amount: operation.amount,
+            date: operation.date,
+            type: operation.type_operation,
+            title: source.label,
+            id: operation.id,
+            description: operation.description,
+          };
+
+        totalIncome += Number(operation.amount);
+        OperationJoinOtherTableTab.push(OperationJoinOtherTableInterface);
       }
     });
 
     if (operation.from_transfert != "" && operation.to_transfert != "") {
-      let OperationJoinOtherTable: OperationJoinOtherTable = {
+      let OperationJoinOtherTableInterface: OperationJoinOtherTableInterface = {
         ...initOperationJoinOtherTable,
         icon: "swap-horizontal-outline",
         iconBg: FieldsColors.blue,
@@ -105,20 +115,25 @@ export default function Tous({
         description: operation.description,
       };
 
-      OperationJoinOtherTableTab.push(OperationJoinOtherTable);
+      totalTransfert += Number(operation.amount);
+      OperationJoinOtherTableTab.push(OperationJoinOtherTableInterface);
     }
   });
 
   const [searchQuery, setSearchQuery] = useState("");
 
-  const renderItem = ({ item }: { item: OperationJoinOtherTable }) => (
+  const renderItem = ({ item }: { item: OperationJoinOtherTableInterface }) => (
     <View style={styles.operationItem}>
       <View style={[styles.iconContainer, { backgroundColor: item.iconBg }]}>
         <Ionicons name={item.icon as any} size={20} color={item.iconColor} />
       </View>
       <View style={styles.operationInfo}>
         <Text style={styles.operationTitle}>{item.title}</Text>
-        <Text style={styles.operationCategory}>{item.description}</Text>
+        <Text style={styles.operationCategory}>
+          {item.type == "income" && "Revenu"}
+          {item.type == "spent" && "Dépense"}
+          {item.type == "transfert" && "Transfert"}
+        </Text>
       </View>
       <View style={styles.operationRight}>
         <Text
@@ -129,9 +144,9 @@ export default function Tous({
             item.type === "transfert" && { color: FieldsColors.text },
           ]}
         >
-          {item.type === "income" && "+" + item.amount}
-          {item.type === "spent" && "-" + item.amount}
-          {item.type === "transfert" && item.amount}
+          {item.type === "income" && "+" + formatAmount(Number(item.amount))}
+          {item.type === "spent" && "-" + formatAmount(Number(item.amount))}
+          {item.type === "transfert" && formatAmount(Number(item.amount))}
         </Text>
         <Text style={styles.operationDate}>{item.date}</Text>
       </View>
@@ -174,12 +189,16 @@ export default function Tous({
       <View style={styles.summaryContainer}>
         <View style={styles.summaryCardRevenu}>
           <Text style={styles.summaryLabelRevenu}>Revenus</Text>
-          <Text style={styles.summaryAmountRevenu}>4 250 000 Ar</Text>
+          <Text style={styles.summaryAmountRevenu}>
+            {formatAmount(totalIncome)}
+          </Text>
         </View>
 
         <View style={styles.summaryCardDepense}>
           <Text style={styles.summaryLabelDepense}>Dépenses</Text>
-          <Text style={styles.summaryAmountDepense}>2 180 000 Ar</Text>
+          <Text style={styles.summaryAmountDepense}>
+            {formatAmount(totalSpent)}
+          </Text>
         </View>
       </View>
 
@@ -206,7 +225,7 @@ export default function Tous({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#F3F9F6", // Fond vert très clair AkanyBudget
+    backgroundColor: "#FFF", // Fond vert très clair AkanyBudget
   },
   scrollContainer: {},
   searchContainer: {
@@ -257,7 +276,7 @@ const styles = StyleSheet.create({
   },
   summaryCardRevenu: {
     flex: 1,
-    backgroundColor: "#E8F5E9",
+    backgroundColor: FieldsColors.green,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
@@ -265,18 +284,18 @@ const styles = StyleSheet.create({
   },
   summaryLabelRevenu: {
     fontSize: 13,
-    color: "#2E7D32",
+    color: "#FFF",
     fontWeight: "600",
     marginBottom: 6,
   },
   summaryAmountRevenu: {
     fontSize: 16,
     fontWeight: "bold",
-    color: "#1B5E20",
+    color: "#FFF",
   },
   summaryCardDepense: {
     flex: 1,
-    backgroundColor: "#FFEBEE",
+    backgroundColor: FieldsColors.red,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
@@ -284,14 +303,14 @@ const styles = StyleSheet.create({
   },
   summaryLabelDepense: {
     fontSize: 13,
-    color: "#C62828",
+    color: "#FFF",
     fontWeight: "600",
     marginBottom: 6,
   },
   summaryAmountDepense: {
     fontSize: 16,
     fontWeight: "bold",
-    color: "#B71C1C",
+    color: "#FFF",
   },
   sectionTitle: {
     fontSize: FontSizes.small,

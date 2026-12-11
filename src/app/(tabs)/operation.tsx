@@ -14,37 +14,24 @@ import { Source } from "@/models/source";
 import { getAllBudget } from "@/services/budget";
 import { getAllOperation } from "@/services/operation";
 import { getAllSources } from "@/services/source";
-import { getIdCurrentUser } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+interface TotalOperationInterface {
+  spent: string;
+  income: string;
+  transfert: string;
+}
+
 export default function OperationsScreen() {
   const { isModalNewOperationOpen, openNewOperationModal } = useStore();
   const refreshVersion = useStore((s) => s.refreshVersion);
 
-  const initOperation: Operation = {
-    id: "",
-    id_user: getIdCurrentUser()!,
-    id_compte: "",
-    id_source: "",
-    label_source: "",
-    label_compte: "",
-    id_budget: "",
-    label_budget: "",
-    type_operation: "spent",
-    date: "",
-    description: "",
-    from_transfert: "",
-    to_transfert: "",
-    from_transfert_label: "",
-    to_transfert_label: "",
-    amount: "",
-  };
   const [budgets, setBudgets] = useState<Budget[]>([]);
+  const [sources, setSources] = useState<Source[]>([]);
   const [operations, setOperations] = useState<Operation[]>([]);
-  const [sources, setSource] = useState<Source[]>([]);
 
   useEffect(() => {
     const allOperation = getAllOperation();
@@ -52,7 +39,7 @@ export default function OperationsScreen() {
     const allSource = getAllSources();
     setOperations(allOperation);
     setBudgets(allBudget);
-    setSource(allSource);
+    setSources(allSource);
   }, [refreshVersion]);
 
   const [activeTab, setActiveTab] = useState<
