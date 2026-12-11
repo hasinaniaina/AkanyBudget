@@ -33,6 +33,8 @@ const initOperation: Operation = {
   id: "",
   id_user: getIdCurrentUser()!,
   id_compte: "",
+  id_source: "",
+  label_source: "",
   label_compte: "",
   id_budget: "",
   label_budget: "",
@@ -94,19 +96,42 @@ export default function CustomBottomSheet({
       amount: "",
     };
 
-    if (type == "income" || type == "spent") {
+    let typeSpentIncomeFieldEmpty = false;
+
+    if (type == "spent" || type == "income") {
+      if (operation.id_compte == "" || operation.amount == "") {
+        typeSpentIncomeFieldEmpty = true;
+      }
+
+      if (type == "spent" && operation.id_budget == "") {
+        typeSpentIncomeFieldEmpty = true;
+      }
+
+      if (type == "income" && operation.id_source == "") {
+        typeSpentIncomeFieldEmpty = true;
+      }
+    }
+
+    if (type == "transfert") {
       if (
-        operation.amount == "" ||
-        operation.id_budget == "" ||
-        operation.id_compte == ""
+        operation.from_transfert == "" ||
+        operation.to_transfert == "" ||
+        operation.amount == ""
       ) {
-        Toast.show({
-          type: "error",
-          text1: "Insertion Invalide",
-          text2: "Tout les champs doivent être rempli.",
-        });
-      } else {
+        typeSpentIncomeFieldEmpty = true;
+      }
+    }
+
+    if (typeSpentIncomeFieldEmpty) {
+      Toast.show({
+        type: "error",
+        text1: "Insertion Invalide",
+        text2: "Tout les champs doivent être rempli.",
+      });
+    } else {
+      if (type == "spent" || type == "income") {
         let amount = 0;
+
         allComptes.map((compte) => {
           if (operation.id_compte == compte.id) {
             if (type == "spent") {
@@ -124,28 +149,14 @@ export default function CustomBottomSheet({
             };
 
             updatedCompte = updateCompte(initCompte);
-            setTimeout(() => {
-              refreshOperations();
-            }, 500);
           }
         });
       }
-    }
 
-    if (type == "transfert") {
-      if (
-        operation.from_transfert == "" ||
-        operation.to_transfert == "" ||
-        operation.amount == ""
-      ) {
-        Toast.show({
-          type: "error",
-          text1: "Insertion Invalide",
-          text2: "Tout les champs doivent être rempli.",
-        });
-      } else {
+      if (type == "transfert") {
         let amount_from = 0;
         let amount_to = 0;
+
         allComptes.map((compte) => {
           if (operation.from_transfert == compte.id) {
             amount_from = Number(compte.amount) - Number(operation.amount);
@@ -173,24 +184,26 @@ export default function CustomBottomSheet({
 
             updatedCompte = updateCompte(initCompte);
           }
-
-          setTimeout(() => {
-            refreshOperations();
-          }, 500);
         });
       }
     }
 
-    const inserted = insertOperation(operation);
-    insertedOperation = inserted && updatedCompte ? true : false;
+    if (updatedCompte) {
+      const inserted = insertOperation(operation);
+      insertedOperation = inserted ? true : false;
 
-    if (insertedOperation) {
-      Toast.show({
-        type: "success",
-        text1: "Insertion réussi",
-        text2: "L'insertion de l'opération à réussi.",
-      });
-      setOperation({ ...initOperation, type_operation: type });
+      if (insertedOperation) {
+        Toast.show({
+          type: "success",
+          text1: "Insertion réussi",
+          text2: "L'insertion de l'opération à réussi.",
+        });
+        setOperation({ ...initOperation, type_operation: type });
+
+        setTimeout(() => {
+          refreshOperations();
+        }, 500);
+      }
     }
   };
 

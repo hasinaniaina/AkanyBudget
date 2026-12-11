@@ -1,6 +1,7 @@
 import { FieldsColors, FontSizes } from "@/constants/theme";
 import { Budget } from "@/models/budget";
 import { Operation } from "@/models/operation";
+import { Source } from "@/models/source";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import {
@@ -14,7 +15,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // Types pour les opérations
-interface OperationJoinBudget {
+interface OperationJoinOtherTable {
   id: string;
   title: string;
   category: string;
@@ -24,9 +25,10 @@ interface OperationJoinBudget {
   icon: string;
   iconBg: string;
   iconColor: string;
+  description: string;
 }
 
-const initOperationJoinBudget: OperationJoinBudget = {
+const initOperationJoinOtherTable: OperationJoinOtherTable = {
   id: "",
   title: "",
   category: "",
@@ -36,22 +38,25 @@ const initOperationJoinBudget: OperationJoinBudget = {
   icon: "",
   iconBg: "",
   iconColor: FieldsColors.green,
+  description: "",
 };
 
 export default function Tous({
   operations,
   budgets,
+  sources,
 }: {
   operations: Operation[];
   budgets: Budget[];
+  sources: Source[];
 }) {
-  let operationJoinBudgetTab: OperationJoinBudget[] = [];
+  let OperationJoinOtherTableTab: OperationJoinOtherTable[] = [];
 
-  budgets.map((budget) => {
-    operations.map((operation) => {
+  operations.map((operation) => {
+    budgets.map((budget) => {
       if (operation.id_budget == budget.id) {
-        let operationJoinBudget: OperationJoinBudget = {
-          ...initOperationJoinBudget,
+        let OperationJoinOtherTable: OperationJoinOtherTable = {
+          ...initOperationJoinOtherTable,
           icon: budget.icon,
           iconBg: budget.icon_background_color,
           iconColor: "#FFF",
@@ -61,32 +66,72 @@ export default function Tous({
           title: budget.label,
           category: operation.to_transfert!,
           id: operation.id,
+          description: operation.description,
         };
 
-        operationJoinBudgetTab.push(operationJoinBudget);
+        OperationJoinOtherTableTab.push(OperationJoinOtherTable);
       }
     });
+
+    sources.map((source) => {
+      if (operation.id_source == source.id) {
+        let OperationJoinOtherTable: OperationJoinOtherTable = {
+          ...initOperationJoinOtherTable,
+          icon: source.icon_url,
+          iconBg: FieldsColors.green,
+          iconColor: "#FFF",
+          amount: operation.amount,
+          date: operation.date,
+          type: operation.type_operation,
+          title: source.label,
+          id: operation.id,
+          description: operation.description,
+        };
+        OperationJoinOtherTableTab.push(OperationJoinOtherTable);
+      }
+    });
+
+    if (operation.from_transfert != "" && operation.to_transfert != "") {
+      let OperationJoinOtherTable: OperationJoinOtherTable = {
+        ...initOperationJoinOtherTable,
+        icon: "swap-horizontal-outline",
+        iconBg: FieldsColors.blue,
+        iconColor: "#FFF",
+        amount: operation.amount,
+        date: operation.date,
+        type: operation.type_operation,
+        title: "Transfert",
+        id: operation.id,
+        description: operation.description,
+      };
+
+      OperationJoinOtherTableTab.push(OperationJoinOtherTable);
+    }
   });
 
   const [searchQuery, setSearchQuery] = useState("");
 
-  const renderItem = ({ item }: { item: OperationJoinBudget }) => (
+  const renderItem = ({ item }: { item: OperationJoinOtherTable }) => (
     <View style={styles.operationItem}>
       <View style={[styles.iconContainer, { backgroundColor: item.iconBg }]}>
         <Ionicons name={item.icon as any} size={20} color={item.iconColor} />
       </View>
       <View style={styles.operationInfo}>
         <Text style={styles.operationTitle}>{item.title}</Text>
-        <Text style={styles.operationCategory}>{item.category}</Text>
+        <Text style={styles.operationCategory}>{item.description}</Text>
       </View>
       <View style={styles.operationRight}>
         <Text
           style={[
             styles.operationAmount,
-            item.type === "income" ? styles.textGreen : styles.textRed,
+            item.type === "income" && styles.textGreen,
+            item.type === "spent" && styles.textRed,
+            item.type === "transfert" && { color: FieldsColors.text },
           ]}
         >
-          {item.type === "income" ? "+" + item.amount : "-" + item.amount}
+          {item.type === "income" && "+" + item.amount}
+          {item.type === "spent" && "-" + item.amount}
+          {item.type === "transfert" && item.amount}
         </Text>
         <Text style={styles.operationDate}>{item.date}</Text>
       </View>
@@ -146,8 +191,8 @@ export default function Tous({
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.listContainer}>
-          {operationJoinBudgetTab?.length > 0 &&
-            operationJoinBudgetTab.map((item) => (
+          {OperationJoinOtherTableTab?.length > 0 &&
+            OperationJoinOtherTableTab.map((item) => (
               <React.Fragment key={item.id}>
                 {renderItem({ item })}
               </React.Fragment>

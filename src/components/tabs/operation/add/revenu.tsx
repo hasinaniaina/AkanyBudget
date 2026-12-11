@@ -3,8 +3,8 @@ import DatePickerField from "@/components/ui/datePickerField";
 import { FontSizes } from "@/constants/theme";
 import { DropdownMenu } from "@/interface/DropdownMenu";
 import { Operation } from "@/models/operation";
-import { getAllBudget } from "@/services/budget";
 import { getAllComptes } from "@/services/compte";
+import { getAllSources } from "@/services/source";
 import { formatDate } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
@@ -17,7 +17,7 @@ import {
 } from "react-native";
 
 interface isOpenInterface {
-  categorie: boolean;
+  source: boolean;
   compte: boolean;
 }
 
@@ -28,10 +28,10 @@ export default function Revenu({
   operation: Operation;
   setOperation: (val: Operation) => void;
 }) {
-  const budgets = getAllBudget();
+  const sources = getAllSources();
   const comptes = getAllComptes();
 
-  let categorieOptions: DropdownMenu[] = [];
+  let sourceOptions: DropdownMenu[] = [];
   let compteOptions: DropdownMenu[] = [];
 
   let menuFind = false;
@@ -79,17 +79,17 @@ export default function Revenu({
     }
   });
 
-  budgets.map((budget) => {
-    categorieOptions.push({ menu: budget.label, id: budget.id });
+  sources.map((source) => {
+    sourceOptions.push({ menu: source.label, id: source.id });
   });
 
   const options = {
-    categorie: categorieOptions,
+    source: sourceOptions,
     compte: compteOptions,
   };
 
   const [isOpen, setIsOpen] = useState<isOpenInterface>({
-    categorie: false,
+    source: false,
     compte: false,
   });
   const [isSubMenuOpen, setIsSubMenuOpen] = useState<boolean>(false);
@@ -119,13 +119,13 @@ export default function Revenu({
       </View>
 
       {/* 3. CATÉGORIE */}
-      <Text style={styles.label}>Catégorie</Text>
+      <Text style={styles.label}>Source</Text>
       {/* 1. Le TouchableOpacity déclencheur */}
       <TouchableOpacity
         style={styles.selectInput}
         activeOpacity={0.7}
         onPress={() => {
-          setIsOpen({ ...isOpen, categorie: !isOpen.categorie });
+          setIsOpen({ ...isOpen, source: !isOpen.source });
           if (isOpen.compte) {
             setIsOpen({ ...isOpen, compte: !isOpen.compte });
           }
@@ -134,26 +134,26 @@ export default function Revenu({
         <Text
           style={[
             styles.selectText,
-            !operation.label_budget && styles.placeholderText,
+            !operation.label_source && styles.placeholderText,
           ]}
         >
-          {operation.label_budget || placeholder}
+          {operation.label_source || placeholder}
         </Text>
         <Ionicons
-          name={isOpen.categorie ? "chevron-up" : "chevron-down"}
+          name={isOpen.source ? "chevron-up" : "chevron-down"}
           size={16}
           color="#1A332B"
         />
       </TouchableOpacity>
 
       <CustomDropdown
-        options={options.categorie}
+        options={options.source}
         selectedValue={placeholder}
         model={operation}
-        typeField="Budget"
-        isOpen={isOpen.categorie}
+        typeField="Source"
+        isOpen={isOpen.source}
         setIsOpen={() => {
-          setIsOpen({ ...isOpen, categorie: !isOpen.categorie });
+          setIsOpen({ ...isOpen, source: !isOpen.source });
         }}
         onSelect={setOperation}
       />
@@ -191,8 +191,8 @@ export default function Revenu({
             activeOpacity={0.7}
             onPress={() => {
               setIsOpen({ ...isOpen, compte: !isOpen.compte });
-              if (isOpen.categorie) {
-                setIsOpen({ ...isOpen, categorie: !isOpen.categorie });
+              if (isOpen.source) {
+                setIsOpen({ ...isOpen, source: !isOpen.source });
               }
             }}
           >

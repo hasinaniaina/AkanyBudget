@@ -62,6 +62,7 @@ export function initDatabase() {
         id TEXT PRIMARY KEY NOT NULL,
         id_user TEXT NOT NULL,
         id_compte TEXT,
+        id_source TEXT,
         id_budget TEXT,
         type_operation TEXT NOT NULL,
         amount REAL NOT NULL,

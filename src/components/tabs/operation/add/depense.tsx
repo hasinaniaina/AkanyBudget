@@ -32,7 +32,7 @@ export default function Depense({
   const budgets = getAllBudget();
   const comptes = getAllComptes();
 
-  let categorieOptions: DropdownMenu[] = [];
+  let budgetOptions: DropdownMenu[] = [];
   let compteOptions: DropdownMenu[] = [];
 
   let menuFind = false;
@@ -81,11 +81,11 @@ export default function Depense({
   });
 
   budgets.map((budget) => {
-    categorieOptions.push({ menu: budget.label, id: budget.id });
+    budgetOptions.push({ menu: budget.label, id: budget.id });
   });
 
   const options = {
-    categorie: categorieOptions,
+    categorie: budgetOptions,
     compte: compteOptions,
   };
 

@@ -10,26 +10,15 @@ import {
 import { useStore } from "@/hooks/useStore";
 import { Budget } from "@/models/budget";
 import { Operation } from "@/models/operation";
+import { Source } from "@/models/source";
 import { getAllBudget } from "@/services/budget";
 import { getAllOperation } from "@/services/operation";
+import { getAllSources } from "@/services/source";
 import { getIdCurrentUser } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-// Types pour les opérations
-interface OperationInterface {
-  id: string;
-  title: string;
-  category: string;
-  type: "revenu" | "depense" | "transfert";
-  amount: string;
-  date: string;
-  icon: string;
-  iconBg: string;
-  iconColor: string;
-}
 
 export default function OperationsScreen() {
   const { isModalNewOperationOpen, openNewOperationModal } = useStore();
@@ -39,6 +28,8 @@ export default function OperationsScreen() {
     id: "",
     id_user: getIdCurrentUser()!,
     id_compte: "",
+    id_source: "",
+    label_source: "",
     label_compte: "",
     id_budget: "",
     label_budget: "",
@@ -53,12 +44,15 @@ export default function OperationsScreen() {
   };
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [operations, setOperations] = useState<Operation[]>([]);
+  const [sources, setSource] = useState<Source[]>([]);
 
   useEffect(() => {
     const allOperation = getAllOperation();
     const allBudget = getAllBudget();
+    const allSource = getAllSources();
     setOperations(allOperation);
     setBudgets(allBudget);
+    setSource(allSource);
   }, [refreshVersion]);
 
   const [activeTab, setActiveTab] = useState<
@@ -130,7 +124,7 @@ export default function OperationsScreen() {
         </View>
 
         {activeTab == "all" && operations && budgets && (
-          <Tous operations={operations} budgets={budgets} />
+          <Tous operations={operations} budgets={budgets} sources={sources} />
         )}
         {activeTab == "income" && <Revenue />}
         {activeTab == "spent" && <Depense />}

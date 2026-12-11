@@ -1,6 +1,7 @@
 import { FieldsColors, FontSizes } from "@/constants/theme";
 import { Budget, isBudget } from "@/models/budget";
 import { isOperation, Operation } from "@/models/operation";
+import { Source } from "@/models/source";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import {
@@ -25,12 +26,14 @@ interface subMenu {
   id?: string;
 }
 
-interface CustomDropdownProps<T = string | Budget | Operation | undefined> {
+interface CustomDropdownProps<
+  T = string | Budget | Operation | Source | undefined,
+> {
   options?: DropdownMenu[];
   model?: Budget | Operation;
   isOpen: boolean;
   setIsOpen: () => void;
-  typeField?: "Compte" | "Budget" | "TransfertFrom" | "TransfertTo";
+  typeField?: "Compte" | "Budget" | "TransfertFrom" | "TransfertTo" | "Source";
   isOpenSubMenu?: boolean;
   setIsOpenSubMenu?: (val: boolean) => void;
   selectedValue?: string;
@@ -38,7 +41,7 @@ interface CustomDropdownProps<T = string | Budget | Operation | undefined> {
 }
 
 export default function CustomDropdown<
-  T = string | Budget | Operation | undefined,
+  T = string | Budget | Operation | Source | undefined,
 >({
   options,
   model,
@@ -65,8 +68,6 @@ export default function CustomDropdown<
   };
 
   const handleSelect = (item: string, id?: string) => {
-    console.log(model);
-
     if (model) {
       if (isBudget(model)) {
         onSelect({
@@ -102,10 +103,20 @@ export default function CustomDropdown<
         }
 
         if (typeField == "TransfertTo") {
+          console.log("transfertTo");
+
           onSelect({
             ...model,
             to_transfert_label: item,
             to_transfert: id,
+          } as unknown as T);
+        }
+
+        if (typeField == "Source") {
+          onSelect({
+            ...model,
+            id_source: id,
+            label_source: item,
           } as unknown as T);
         }
       }
@@ -131,8 +142,9 @@ export default function CustomDropdown<
                   const isSelected = model
                     ? (isBudget(model) && model?.unit === item.menu) ||
                       (isOperation(model) &&
-                        (model?.label_compte || model?.label_budget) ===
-                          item.menu)
+                        (model?.label_compte ||
+                          model?.label_budget ||
+                          model?.label_source) === item.menu)
                     : selectedValue === item.menu;
 
                   if (item.submenu == undefined) {

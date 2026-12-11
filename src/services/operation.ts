@@ -6,14 +6,15 @@ export function insertOperation(operation: Operation): boolean {
   const id = generateId();
   try {
     const statement = db.prepareSync(
-      `INSERT INTO operation (id, id_user, id_compte, id_budget, type_operation, 
-      amount, date, description, from_transfert, to_transfert ) VALUES (?, ?, ?, ?, ? , ?, ?, ?, ?, ?)`,
+      `INSERT INTO operation (id, id_user, id_compte, id_source, id_budget, type_operation, 
+      amount, date, description, from_transfert, to_transfert ) VALUES (?, ?, ?, ?, ?, ? , ?, ?, ?, ?, ?)`,
     );
 
     statement.executeSync([
       id,
       operation.id_user,
       operation.id_compte || "",
+      operation.id_source || "",
       operation.id_budget || "",
       operation.type_operation,
       operation.amount,

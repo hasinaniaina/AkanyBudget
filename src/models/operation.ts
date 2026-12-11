@@ -2,6 +2,8 @@ export interface Operation {
   id: string;
   id_user: string;
   id_compte: string;
+  id_source: string;
+  label_source: string;
   label_compte: string;
   id_budget: string;
   label_budget: string;
@@ -40,6 +42,8 @@ export function isOperation(value: unknown): value is Operation {
     typeof obj.id === "string" &&
     typeof obj.id_user === "string" &&
     typeof obj.id_compte === "string" &&
+    typeof obj.id_source === "string" &&
+    typeof obj.label_source === "string" &&
     typeof obj.label_compte === "string" &&
     typeof obj.id_budget === "string" &&
     typeof obj.label_budget === "string" &&
