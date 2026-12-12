@@ -4,7 +4,7 @@ import { Operation } from "@/models/operation";
 import { Source } from "@/models/source";
 import { formatAmount } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -51,18 +51,22 @@ export default function Tous({
   budgets: Budget[];
   sources: Source[];
 }) {
-  let OperationJoinOtherTableTab: OperationJoinOtherTableInterface[] = [];
+  const [searchQuery, setSearchQuery] = useState("");
 
-  let totalSpent = 0;
-  let totalIncome = 0;
-  let totalTransfert = 0;
+  const { items, totalIncome, totalSpent, totalTransfert } = useMemo(() => {
+    const list: OperationJoinOtherTableInterface[] = [];
+    let spent = 0;
+    let income = 0;
+    let transfert = 0;
 
-  operations.map((operation) => {
-    budgets.map((budget) => {
-      if (operation.id_budget == budget.id) {
-        let OperationJoinOtherTableInterface: OperationJoinOtherTableInterface =
-          {
+    for (const operation of operations) {
+      // 1. Dépenses liées à un budget
+      if (operation.type_operation === "spent") {
+        const budget = budgets.find((b) => b.id === operation.id_budget);
+        if (budget) {
+          list.push({
             ...initOperationJoinOtherTable,
+            id: operation.id,
             icon: budget.icon,
             iconBg: budget.icon_background_color,
             iconColor: "#FFF",
@@ -70,21 +74,19 @@ export default function Tous({
             date: operation.date,
             type: operation.type_operation,
             title: budget.label,
-            category: operation.to_transfert!,
-            id: operation.id,
-            description: operation.description,
-          };
-
-        totalSpent += Number(operation.amount);
-        OperationJoinOtherTableTab.push(OperationJoinOtherTableInterface);
+            category: operation.label_compte ?? "",
+            description: operation.description ?? "",
+          });
+        }
       }
-    });
 
-    sources.map((source) => {
-      if (operation.id_source == source.id) {
-        let OperationJoinOtherTableInterface: OperationJoinOtherTableInterface =
-          {
+      // 2. Revenus liés à une source
+      if (operation.type_operation === "income") {
+        const source = sources.find((s) => s.id === operation.id_source);
+        if (source) {
+          list.push({
             ...initOperationJoinOtherTable,
+            id: operation.id,
             icon: source.icon_url,
             iconBg: FieldsColors.green,
             iconColor: "#FFF",
@@ -92,35 +94,62 @@ export default function Tous({
             date: operation.date,
             type: operation.type_operation,
             title: source.label,
-            id: operation.id,
-            description: operation.description,
-          };
+            category: operation.label_compte ?? "",
+            description: operation.description ?? "",
+          });
+        }
+      }
 
-        totalIncome += Number(operation.amount);
-        OperationJoinOtherTableTab.push(OperationJoinOtherTableInterface);
+      // 3. Transferts entre comptes
+      if (
+        operation.type_operation === "transfert" &&
+        operation.from_transfert &&
+        operation.to_transfert
+      ) {
+        list.push({
+          ...initOperationJoinOtherTable,
+          id: operation.id,
+          icon: "swap-horizontal-outline",
+          iconBg: FieldsColors.blue,
+          iconColor: "#FFF",
+          amount: operation.amount,
+          date: operation.date,
+          type: operation.type_operation,
+          title: "Transfert",
+          category: operation.to_transfert,
+          description: operation.description ?? "",
+        });
+      }
+    }
+
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = !q
+      ? list
+      : list.filter((item) => item.title.toLowerCase().includes(q));
+
+    filtered.map((operation) => {
+      if (operation.type == "income") {
+        income += Number(operation.amount) || 0;
+      }
+
+      if (operation.type == "spent") {
+        spent += Number(operation.amount) || 0;
+      }
+
+      if (operation.type == "transfert") {
+        transfert += Number(operation.amount) || 0;
       }
     });
 
-    if (operation.from_transfert != "" && operation.to_transfert != "") {
-      let OperationJoinOtherTableInterface: OperationJoinOtherTableInterface = {
-        ...initOperationJoinOtherTable,
-        icon: "swap-horizontal-outline",
-        iconBg: FieldsColors.blue,
-        iconColor: "#FFF",
-        amount: operation.amount,
-        date: operation.date,
-        type: operation.type_operation,
-        title: "Transfert",
-        id: operation.id,
-        description: operation.description,
-      };
+    return {
+      items: filtered,
+      totalIncome: income,
+      totalSpent: spent,
+      totalTransfert: transfert,
+    };
+  }, [operations, budgets, sources, searchQuery]);
 
-      totalTransfert += Number(operation.amount);
-      OperationJoinOtherTableTab.push(OperationJoinOtherTableInterface);
-    }
-  });
-
-  const [searchQuery, setSearchQuery] = useState("");
+  useEffect(() => {}, [searchQuery]);
 
   const renderItem = ({ item }: { item: OperationJoinOtherTableInterface }) => (
     <View style={styles.operationItem}>
@@ -129,11 +158,7 @@ export default function Tous({
       </View>
       <View style={styles.operationInfo}>
         <Text style={styles.operationTitle}>{item.title}</Text>
-        <Text style={styles.operationCategory}>
-          {item.type == "income" && "Revenu"}
-          {item.type == "spent" && "Dépense"}
-          {item.type == "transfert" && "Transfert"}
-        </Text>
+        <Text style={styles.operationCategory}>{item.description}</Text>
       </View>
       <View style={styles.operationRight}>
         <Text
@@ -210,12 +235,11 @@ export default function Tous({
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.listContainer}>
-          {OperationJoinOtherTableTab?.length > 0 &&
-            OperationJoinOtherTableTab.map((item) => (
-              <React.Fragment key={item.id}>
-                {renderItem({ item })}
-              </React.Fragment>
-            ))}
+          {items.map((item) => (
+            <React.Fragment key={item.id}>
+              {renderItem({ item })}
+            </React.Fragment>
+          ))}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -225,7 +249,7 @@ export default function Tous({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#FFF", // Fond vert très clair AkanyBudget
+    backgroundColor: FieldsColors.background,
   },
   scrollContainer: {},
   searchContainer: {
