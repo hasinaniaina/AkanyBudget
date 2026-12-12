@@ -144,3 +144,49 @@ export const formatAmount = (value: number, currency = "Ar"): string => {
 export function getIdCurrentUser() {
   return SecureStore.getItem("logged_user_id");
 }
+
+export function formatShortDate(input?: string | Date | number | null): string {
+  if (!input) return "";
+
+  let date: Date;
+
+  if (input instanceof Date) {
+    date = input;
+  } else if (typeof input === "number") {
+    date = new Date(input);
+  } else {
+    const trimmed = input.trim();
+
+    // Cas 1 : déjà au format dd/mm/yyyy ou dd/mm/yy
+    const slashMatch = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
+
+    if (slashMatch) {
+      const dd = slashMatch[1].padStart(2, "0");
+      const mm = slashMatch[2].padStart(2, "0");
+      const yy = slashMatch[3];
+      return `${dd}/${mm}/${yy}`;
+    }
+
+    // Cas 2 : format ISO YYYY-MM-DD (on évite le décalage de fuseau horaire UTC)
+    const isoMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (isoMatch) {
+      const yy = isoMatch[1];
+      const mm = isoMatch[2];
+      const dd = isoMatch[3];
+      return `${dd}/${mm}/${yy}`;
+    }
+
+    // Cas 3 : chaîne Date standard ou ISO complet
+    date = new Date(trimmed);
+  }
+
+  if (Number.isNaN(date.getTime())) {
+    return String(input);
+  }
+
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = String(date.getFullYear()).slice(-2);
+
+  return `${day}/${month}/${year}`;
+}

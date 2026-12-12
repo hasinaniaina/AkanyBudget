@@ -1,6 +1,6 @@
 import Backdrop from "@/components/backdrop";
-import CalculAutomatique from "@/components/nouvelleCategorie/calculAutomatique";
-import CalculExacte from "@/components/nouvelleCategorie/calculExacte";
+import CalculAutomatique from "@/components/nouvelleBudget/calculAutomatique";
+import CalculExacte from "@/components/nouvelleBudget/calculExacte";
 import ListIcon from "@/components/ui/listIcon";
 import MonthYearPicker from "@/components/ui/monthYearPicker";
 import { DEFAULT_MONTHS_FR } from "@/constants/month";
@@ -65,8 +65,6 @@ export default function CategoryFormScreen() {
 
   const idUserConnected = SecureStore.getItem("logged_user_id");
 
-  const now = new Date();
-
   const [budget, setBudget] = useState<Budget>(
     parsedBudget && parsedBudget.id !== "" ? parsedBudget : initBudget,
   );
@@ -76,6 +74,8 @@ export default function CategoryFormScreen() {
 
   const [isDateYearPickerOpen, setIsDateYearPickerOpen] =
     useState<boolean>(false);
+
+  const now = new Date();
 
   const currentPeriodConcerne =
     DEFAULT_MONTHS_FR[now.getMonth()] + " " + now.getFullYear();
@@ -139,7 +139,7 @@ export default function CategoryFormScreen() {
 
         setTimeout(() => {
           router.push({
-            pathname: "/(tabs)/(budget)/detailCategorie",
+            pathname: "/(tabs)/(budget)/detailBudget",
             params: {
               budgetParam: JSON.stringify(budget),
             },

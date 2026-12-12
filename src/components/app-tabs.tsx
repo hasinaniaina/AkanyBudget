@@ -79,7 +79,7 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="(budget)/detailCategorie"
+        name="(budget)/detailBudget"
         options={{
           headerShown: false,
           title: "Détail de la catégorie",
@@ -90,7 +90,7 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="(budget)/nouvelleCategorie"
+        name="(budget)/nouvelleBudget"
         options={{
           headerShown: false,
           title: "Création d'une catégorie",

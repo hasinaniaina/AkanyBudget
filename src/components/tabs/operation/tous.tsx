@@ -1,8 +1,10 @@
+import MonthYearPicker from "@/components/ui/monthYearPicker";
+import { DEFAULT_MONTHS_FR } from "@/constants/month";
 import { FieldsColors, FontSizes } from "@/constants/theme";
 import { Budget } from "@/models/budget";
 import { Operation } from "@/models/operation";
 import { Source } from "@/models/source";
-import { formatAmount } from "@/utils";
+import { formatAmount, formatShortDate } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -52,6 +54,17 @@ export default function Tous({
   sources: Source[];
 }) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [isDateYearPickerOpen, setIsDateYearPickerOpen] =
+    useState<boolean>(false);
+
+  const now = new Date();
+
+  const currentPeriodConcerne =
+    DEFAULT_MONTHS_FR[now.getMonth()] + " " + now.getFullYear();
+
+  const [periodConcerne, setPeriodConcerne] = useState<string>(
+    currentPeriodConcerne,
+  );
 
   const { items, totalIncome, totalSpent, totalTransfert } = useMemo(() => {
     const list: OperationJoinOtherTableInterface[] = [];
@@ -71,7 +84,7 @@ export default function Tous({
             iconBg: budget.icon_background_color,
             iconColor: "#FFF",
             amount: operation.amount,
-            date: operation.date,
+            date: formatShortDate(operation.date),
             type: operation.type_operation,
             title: budget.label,
             category: operation.label_compte ?? "",
@@ -91,7 +104,7 @@ export default function Tous({
             iconBg: FieldsColors.green,
             iconColor: "#FFF",
             amount: operation.amount,
-            date: operation.date,
+            date: formatShortDate(operation.date),
             type: operation.type_operation,
             title: source.label,
             category: operation.label_compte ?? "",
@@ -113,7 +126,7 @@ export default function Tous({
           iconBg: FieldsColors.blue,
           iconColor: "#FFF",
           amount: operation.amount,
-          date: operation.date,
+          date: formatShortDate(operation.date),
           type: operation.type_operation,
           title: "Transfert",
           category: operation.to_transfert,
@@ -123,9 +136,23 @@ export default function Tous({
     }
 
     const q = searchQuery.trim().toLowerCase();
-    const filtered = !q
+    let filtered = !q
       ? list
       : list.filter((item) => item.title.toLowerCase().includes(q));
+
+    const dateFilterSplited = periodConcerne.split(" ");
+    const dateFilterYear = dateFilterSplited[1];
+    const dateFilterMonth = DEFAULT_MONTHS_FR.indexOf(dateFilterSplited[0]);
+
+    filtered = filtered.filter((items) => {
+      const itemsDateSplited = formatShortDate(items.date).split("/");
+      const itemsYear = itemsDateSplited[2];
+      const itemsMonth = Number(itemsDateSplited[1]) - 1;
+
+      if (itemsMonth === dateFilterMonth && itemsYear === dateFilterYear) {
+        return items;
+      }
+    });
 
     filtered.map((operation) => {
       if (operation.type == "income") {
@@ -147,7 +174,7 @@ export default function Tous({
       totalSpent: spent,
       totalTransfert: transfert,
     };
-  }, [operations, budgets, sources, searchQuery]);
+  }, [operations, budgets, sources, searchQuery, periodConcerne]);
 
   useEffect(() => {}, [searchQuery]);
 
@@ -198,31 +225,46 @@ export default function Tous({
       </View>
 
       {/* Filtres déroulants (Comptes & Période) */}
-      <View style={styles.filtersRow}>
-        <TouchableOpacity style={styles.filterDropdown}>
-          <Text style={styles.filterText}>Tous les comptes</Text>
-          <Ionicons name="chevron-down" size={14} color={FieldsColors.green} />
+      {/* Ligne : Période et nombre d'opérations */}
+      <View style={styles.periodRow}>
+        <TouchableOpacity
+          style={styles.periodSelector}
+          activeOpacity={0.7}
+          onPress={() => setIsDateYearPickerOpen(true)}
+        >
+          <Text style={styles.periodLabel}>Période : </Text>
+          <Text style={styles.periodValue}>{periodConcerne}</Text>
+          <Ionicons
+            name="chevron-down"
+            size={14}
+            color="#719082"
+            style={styles.periodChevron}
+          />
         </TouchableOpacity>
-
-        <TouchableOpacity style={styles.filterDropdown}>
-          <Text style={styles.filterText}>Cette année</Text>
-          <Ionicons name="chevron-down" size={14} color={FieldsColors.green} />
-        </TouchableOpacity>
+        <MonthYearPicker
+          periodConcerne={periodConcerne}
+          setPeriodConcerne={setPeriodConcerne}
+          isOpen={isDateYearPickerOpen}
+          setIsOpen={setIsDateYearPickerOpen}
+        />
+        <Text style={styles.operationsCountText}>
+          {items.length}&nbsp;opération(s)
+        </Text>
       </View>
 
       {/* Résumé Cartes (Revenus / Dépenses) */}
       <View style={styles.summaryContainer}>
         <View style={styles.summaryCardRevenu}>
-          <Text style={styles.summaryLabelRevenu}>Revenus</Text>
+          <Text style={styles.summaryLabelRevenu}>Total des Revenus</Text>
           <Text style={styles.summaryAmountRevenu}>
-            {formatAmount(totalIncome)}
+            +&nbsp;{formatAmount(totalIncome)}
           </Text>
         </View>
 
         <View style={styles.summaryCardDepense}>
-          <Text style={styles.summaryLabelDepense}>Dépenses</Text>
+          <Text style={styles.summaryLabelDepense}>Total des Dépenses</Text>
           <Text style={styles.summaryAmountDepense}>
-            {formatAmount(totalSpent)}
+            -&nbsp;{formatAmount(totalSpent)}
           </Text>
         </View>
       </View>
@@ -271,6 +313,40 @@ const styles = StyleSheet.create({
     fontSize: FontSizes.small,
     color: "#333333",
   },
+  periodRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 16,
+    paddingHorizontal: 2,
+  },
+  periodSelector: {
+    flexDirection: "row",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#E2ECE7",
+  },
+  periodLabel: {
+    fontSize: FontSizes.small,
+    color: "#719082",
+  },
+  periodValue: {
+    fontSize: FontSizes.small,
+    fontWeight: "bold",
+    color: FieldsColors.darkGreen,
+  },
+  periodChevron: {
+    marginLeft: 6,
+  },
+  operationsCountText: {
+    fontSize: FontSizes.small,
+    color: "#719082",
+    fontWeight: "500",
+  },
   filtersRow: {
     flexDirection: "row",
     gap: 10,
@@ -307,13 +383,13 @@ const styles = StyleSheet.create({
     borderColor: "#C8E6C9",
   },
   summaryLabelRevenu: {
-    fontSize: 13,
-    color: "#FFF",
+    fontSize: FontSizes.small,
+    color: "#A3D9C9",
     fontWeight: "600",
     marginBottom: 6,
   },
   summaryAmountRevenu: {
-    fontSize: 16,
+    fontSize: FontSizes.large,
     fontWeight: "bold",
     color: "#FFF",
   },
@@ -326,13 +402,13 @@ const styles = StyleSheet.create({
     borderColor: "#FFCDD2",
   },
   summaryLabelDepense: {
-    fontSize: 13,
-    color: "#FFF",
+    fontSize: FontSizes.small,
+    color: "#FFCDD2",
     fontWeight: "600",
     marginBottom: 6,
   },
   summaryAmountDepense: {
-    fontSize: 16,
+    fontSize: FontSizes.large,
     fontWeight: "bold",
     color: "#FFF",
   },
@@ -342,20 +418,21 @@ const styles = StyleSheet.create({
     color: FieldsColors.green,
     marginBottom: 14,
   },
-  listContainer: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 20,
-    paddingVertical: 4,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: "#E2ECE6",
-  },
+  listContainer: {},
   operationItem: {
     flexDirection: "row",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    padding: 14,
     alignItems: "center",
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F0F5F2",
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: "#EAF4F0",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.02,
+    shadowRadius: 2,
+    elevation: 1,
   },
   iconContainer: {
     width: 40,

@@ -89,7 +89,7 @@ export default function BudgetDetail() {
             activeOpacity={0.7}
             onPress={() => {
               router.push({
-                pathname: "/(tabs)/(budget)/nouvelleCategorie",
+                pathname: "/(tabs)/(budget)/nouvelleBudget",
                 params: {
                   budgetParam: JSON.stringify(budget),
                 },

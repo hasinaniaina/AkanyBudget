@@ -74,7 +74,7 @@ export default function BudgetsScreen() {
 
   const goDetailCategorie = (budget: Budget) => {
     router.push({
-      pathname: "/(tabs)/(budget)/detailCategorie",
+      pathname: "/(tabs)/(budget)/detailBudget",
       params: {
         budgetParam: JSON.stringify(budget),
       },
@@ -117,7 +117,7 @@ export default function BudgetsScreen() {
 
         <TouchableOpacity
           style={styles.addButtonContainer}
-          onPress={() => router.push("/(tabs)/(budget)/nouvelleCategorie")}
+          onPress={() => router.push("/(tabs)/(budget)/nouvelleBudget")}
         >
           <TouchableOpacity style={styles.addButton} activeOpacity={0.8}>
             <Ionicons name="add" size={FontSizes.small} color="#FFFFFF" />
