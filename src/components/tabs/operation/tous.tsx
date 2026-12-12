@@ -241,15 +241,16 @@ export default function Tous({
             style={styles.periodChevron}
           />
         </TouchableOpacity>
+        <Text style={styles.operationsCountText}>
+          {items.length}&nbsp;opération(s)
+        </Text>
+
         <MonthYearPicker
           periodConcerne={periodConcerne}
           setPeriodConcerne={setPeriodConcerne}
           isOpen={isDateYearPickerOpen}
           setIsOpen={setIsDateYearPickerOpen}
         />
-        <Text style={styles.operationsCountText}>
-          {items.length}&nbsp;opération(s)
-        </Text>
       </View>
 
       {/* Résumé Cartes (Revenus / Dépenses) */}

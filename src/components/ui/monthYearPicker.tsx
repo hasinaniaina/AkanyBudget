@@ -127,8 +127,6 @@ const styles = StyleSheet.create({
     maxWidth: 360,
     alignSelf: "center",
     position: "absolute",
-    top: 67,
-    zIndex: 10,
     borderWidth: 1,
     borderColor: "#e9e9e9ff",
   },
@@ -143,7 +141,8 @@ const styles = StyleSheet.create({
     maxWidth: 360,
     alignSelf: "center",
     position: "absolute",
-    top: -200,
+    bottom: 0,
+    zIndex: 999,
   },
   header: {
     flexDirection: "row",
