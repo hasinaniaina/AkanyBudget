@@ -1,18 +1,130 @@
+import MonthYearPicker from "@/components/ui/monthYearPicker";
+import { DEFAULT_MONTHS_FR } from "@/constants/month";
 import { FieldsColors, FontSizes } from "@/constants/theme";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useState } from "react";
+import { Operation } from "@/models/operation";
+import { formatAmount, formatShortDate } from "@/utils";
+import { Ionicons } from "@expo/vector-icons";
+import { useMemo, useState } from "react";
 import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function Transfert() {
+// Types pour les opérations
+interface OperationJoinOtherTableInterface {
+  id: string;
+  title: string;
+  category: string;
+  type: "spent" | "income" | "transfert";
+  amount: string;
+  date: string;
+  icon: string;
+  iconBg: string;
+  iconColor: string;
+  description: string;
+}
+
+const initOperationJoinOtherTable: OperationJoinOtherTableInterface = {
+  id: "",
+  title: "",
+  category: "",
+  type: "income",
+  amount: "",
+  date: "",
+  icon: "",
+  iconBg: "",
+  iconColor: FieldsColors.green,
+  description: "",
+};
+
+export default function Transfert({ operations }: { operations: Operation[] }) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [isDateYearPickerOpen, setIsDateYearPickerOpen] =
+    useState<boolean>(false);
+
+  const now = new Date();
+
+  const currentPeriodConcerne =
+    DEFAULT_MONTHS_FR[now.getMonth()] + " " + now.getFullYear();
+
+  const [periodConcerne, setPeriodConcerne] = useState<string>(
+    currentPeriodConcerne,
+  );
+
+  const { items, totalTransfert } = useMemo(() => {
+    const list: OperationJoinOtherTableInterface[] = [];
+    let spent = 0;
+    let income = 0;
+    let transfert = 0;
+
+    for (const operation of operations) {
+      // 3. Transferts entre comptes
+      if (
+        operation.type_operation === "transfert" &&
+        operation.from_transfert &&
+        operation.to_transfert
+      ) {
+        list.push({
+          ...initOperationJoinOtherTable,
+          id: operation.id,
+          icon: "swap-horizontal-outline",
+          iconBg: FieldsColors.blue,
+          iconColor: "#FFF",
+          amount: operation.amount,
+          date: formatShortDate(operation.date),
+          type: operation.type_operation,
+          title: "Transfert",
+          category: operation.to_transfert,
+          description: operation.description ?? "",
+        });
+      }
+    }
+
+    const q = searchQuery.trim().toLowerCase();
+    let filtered = !q
+      ? list
+      : list.filter((item) => item.title.toLowerCase().includes(q));
+
+    const dateFilterSplited = periodConcerne.split(" ");
+    const dateFilterYear = dateFilterSplited[1];
+    const dateFilterMonth = DEFAULT_MONTHS_FR.indexOf(dateFilterSplited[0]);
+
+    filtered = filtered.filter((items) => {
+      const itemsDateSplited = formatShortDate(items.date).split("/");
+      const itemsYear = itemsDateSplited[2];
+      const itemsMonth = Number(itemsDateSplited[1]) - 1;
+
+      if (itemsMonth === dateFilterMonth && itemsYear === dateFilterYear) {
+        return items;
+      }
+    });
+
+    filtered.map((operation) => {
+      if (operation.type == "income") {
+        income += Number(operation.amount) || 0;
+      }
+
+      if (operation.type == "spent") {
+        spent += Number(operation.amount) || 0;
+      }
+
+      if (operation.type == "transfert") {
+        transfert += Number(operation.amount) || 0;
+      }
+    });
+
+    return {
+      items: filtered,
+      totalIncome: income,
+      totalSpent: spent,
+      totalTransfert: transfert,
+    };
+  }, [operations, searchQuery, periodConcerne]);
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <ScrollView
@@ -38,9 +150,13 @@ export default function Transfert() {
 
         {/* Ligne : Période et nombre d'opérations */}
         <View style={styles.periodRow}>
-          <TouchableOpacity style={styles.periodSelector} activeOpacity={0.7}>
+          <TouchableOpacity
+            style={styles.periodSelector}
+            activeOpacity={0.7}
+            onPress={() => setIsDateYearPickerOpen(true)}
+          >
             <Text style={styles.periodLabel}>Période : </Text>
-            <Text style={styles.periodValue}>Novembre 2026</Text>
+            <Text style={styles.periodValue}>{periodConcerne}</Text>
             <Ionicons
               name="chevron-down"
               size={14}
@@ -48,53 +164,41 @@ export default function Transfert() {
               style={styles.periodChevron}
             />
           </TouchableOpacity>
-          <Text style={styles.operationsCountText}>3 opérations</Text>
+          <Text style={styles.operationsCountText}>
+            {items.length}&nbsp;opérations
+          </Text>
+
+          <MonthYearPicker
+            periodConcerne={periodConcerne}
+            setPeriodConcerne={setPeriodConcerne}
+            isOpen={isDateYearPickerOpen}
+            setIsOpen={setIsDateYearPickerOpen}
+          />
         </View>
 
         {/* --- LISTE DES DÉPENSES --- */}
 
-        {/* 1. Alimentation */}
-        <View style={styles.transactionCard}>
-          <View style={[styles.transIconBg, { backgroundColor: "#FFEBEE" }]}>
-            <MaterialCommunityIcons
-              name="silverware-fork-knife"
-              size={18}
-              color="#E53935"
-            />
-          </View>
-          <View style={styles.transInfo}>
-            <Text style={styles.transTitle}>Alimentation</Text>
-            <Text style={styles.transDate}>04 nov. 2026</Text>
-          </View>
-          <Text style={styles.amountRed}>- 85 000 Ar</Text>
-        </View>
-
-        {/* 2. Mobile Money */}
-        <View style={styles.transactionCard}>
-          <View style={[styles.transIconBg, { backgroundColor: "#FFEBEE" }]}>
-            <MaterialCommunityIcons
-              name="cellphone"
-              size={18}
-              color="#E53935"
-            />
-          </View>
-          <View style={styles.transInfo}>
-            <Text style={styles.transTitle}>Mobile Money</Text>
-            <Text style={styles.transDate}>03 nov. 2026</Text>
-          </View>
-          <Text style={styles.amountRed}>- 50 000 Ar</Text>
-        </View>
-
-        {/* 3. Loyer */}
-        <View style={styles.transactionCard}>
-          <View style={[styles.transIconBg, { backgroundColor: "#FFF3E0" }]}>
-            <Ionicons name="home-outline" size={18} color="#EF6C00" />
-          </View>
-          <View style={styles.transInfo}>
-            <Text style={styles.transTitle}>Loyer</Text>
-            <Text style={styles.transDate}>01 nov. 2026</Text>
-          </View>
-          <Text style={styles.amountRed}>- 150 000 Ar</Text>
+        <View>
+          {items.map((item) => (
+            <View style={styles.transactionCard}>
+              <View
+                style={[styles.transIconBg, { backgroundColor: "#e4f1fcff" }]}
+              >
+                <Ionicons
+                  name={item.icon as keyof typeof Ionicons.glyphMap}
+                  size={18}
+                  color="#7392f8ff"
+                />
+              </View>
+              <View style={styles.transInfo}>
+                <Text style={styles.transTitle}>{item.title}</Text>
+                <Text style={styles.transDate}>{item.description}</Text>
+              </View>
+              <Text style={styles.amountBlue}>
+                -&nbsp;{formatAmount(Number(item.amount))}
+              </Text>
+            </View>
+          ))}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -236,9 +340,9 @@ const styles = StyleSheet.create({
     fontSize: FontSizes.xsmall,
     color: "#9EB3A8",
   },
-  amountRed: {
+  amountBlue: {
     fontSize: FontSizes.small,
     fontWeight: "bold",
-    color: FieldsColors.red,
+    color: "#7392f8ff",
   },
 });

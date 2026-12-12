@@ -119,7 +119,7 @@ export default function OperationsScreen() {
         {activeTab == "spent" && (
           <Depense operations={operations} budgets={budgets} />
         )}
-        {activeTab == "transfert" && <Transfert />}
+        {activeTab == "transfert" && <Transfert operations={operations} />}
 
         {/* Bouton Flottant (+) en bas à droite */}
         <TouchableOpacity

@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     maxWidth: 360,
     alignSelf: "center",
     position: "absolute",
-    bottom: 0,
+    top: 0,
     zIndex: 999,
   },
   header: {

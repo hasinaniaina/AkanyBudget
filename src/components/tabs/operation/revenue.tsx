@@ -199,7 +199,7 @@ export default function Revenue({
         {/* 1. Salaire */}
         <View>
           {items.map((item) => (
-            <View style={styles.transactionCard}>
+            <View style={styles.transactionCard} key={item.id}>
               <View
                 style={[styles.transIconBg, { backgroundColor: "#E1F5EC" }]}
               >
