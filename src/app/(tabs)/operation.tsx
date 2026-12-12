@@ -113,7 +113,9 @@ export default function OperationsScreen() {
         {activeTab == "all" && operations && budgets && (
           <Tous operations={operations} budgets={budgets} sources={sources} />
         )}
-        {activeTab == "income" && <Revenue />}
+        {activeTab == "income" && (
+          <Revenue operations={operations} sources={sources} />
+        )}
         {activeTab == "spent" && (
           <Depense operations={operations} budgets={budgets} />
         )}

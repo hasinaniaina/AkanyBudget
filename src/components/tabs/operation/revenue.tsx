@@ -1,10 +1,11 @@
+import MonthYearPicker from "@/components/ui/monthYearPicker";
+import { DEFAULT_MONTHS_FR } from "@/constants/month";
 import { FieldsColors, FontSizes } from "@/constants/theme";
-import {
-  FontAwesome5,
-  Ionicons,
-  MaterialCommunityIcons,
-} from "@expo/vector-icons";
-import { useState } from "react";
+import { Operation } from "@/models/operation";
+import { Source } from "@/models/source";
+import { formatAmount, formatShortDate } from "@/utils";
+import { Ionicons } from "@expo/vector-icons";
+import { useMemo, useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -15,8 +16,111 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function Revenue() {
+// Types pour les opérations
+interface OperationJoinOtherTableInterface {
+  id: string;
+  title: string;
+  category: string;
+  type: "spent" | "income" | "transfert";
+  amount: string;
+  date: string;
+  icon: string;
+  iconBg: string;
+  iconColor: string;
+  description: string;
+}
+
+const initOperationJoinOtherTable: OperationJoinOtherTableInterface = {
+  id: "",
+  title: "",
+  category: "",
+  type: "income",
+  amount: "",
+  date: "",
+  icon: "",
+  iconBg: "",
+  iconColor: FieldsColors.green,
+  description: "",
+};
+
+export default function Revenue({
+  operations,
+  sources,
+}: {
+  operations: Operation[];
+  sources: Source[];
+}) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [isDateYearPickerOpen, setIsDateYearPickerOpen] =
+    useState<boolean>(false);
+
+  const now = new Date();
+
+  const currentPeriodConcerne =
+    DEFAULT_MONTHS_FR[now.getMonth()] + " " + now.getFullYear();
+
+  const [periodConcerne, setPeriodConcerne] = useState<string>(
+    currentPeriodConcerne,
+  );
+
+  const { items, totalIncome } = useMemo(() => {
+    const list: OperationJoinOtherTableInterface[] = [];
+    let spent = 0;
+    let income = 0;
+    let transfert = 0;
+
+    for (const operation of operations) {
+      // 2. Revenus liés à une source
+      if (operation.type_operation === "income") {
+        const source = sources.find((s) => s.id === operation.id_source);
+        if (source) {
+          list.push({
+            ...initOperationJoinOtherTable,
+            id: operation.id,
+            icon: source.icon_url,
+            iconBg: FieldsColors.green,
+            iconColor: "#FFF",
+            amount: operation.amount,
+            date: formatShortDate(operation.date),
+            type: operation.type_operation,
+            title: source.label,
+            category: operation.label_compte ?? "",
+            description: operation.description ?? "",
+          });
+        }
+      }
+    }
+
+    const q = searchQuery.trim().toLowerCase();
+    let filtered = !q
+      ? list
+      : list.filter((item) => item.title.toLowerCase().includes(q));
+
+    const dateFilterSplited = periodConcerne.split(" ");
+    const dateFilterYear = dateFilterSplited[1];
+    const dateFilterMonth = DEFAULT_MONTHS_FR.indexOf(dateFilterSplited[0]);
+
+    filtered = filtered.filter((items) => {
+      const itemsDateSplited = formatShortDate(items.date).split("/");
+      const itemsYear = itemsDateSplited[2];
+      const itemsMonth = Number(itemsDateSplited[1]) - 1;
+
+      if (itemsMonth === dateFilterMonth && itemsYear === dateFilterYear) {
+        return items;
+      }
+    });
+
+    filtered.map((operation) => {
+      if (operation.type == "income") {
+        income += Number(operation.amount) || 0;
+      }
+    });
+
+    return {
+      items: filtered,
+      totalIncome: income,
+    };
+  }, [operations, sources, searchQuery, periodConcerne]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
@@ -39,9 +143,13 @@ export default function Revenue() {
 
       {/* Ligne : Période et nombre d'opérations */}
       <View style={styles.periodRow}>
-        <TouchableOpacity style={styles.periodSelector} activeOpacity={0.7}>
+        <TouchableOpacity
+          style={styles.periodSelector}
+          activeOpacity={0.7}
+          onPress={() => setIsDateYearPickerOpen(true)}
+        >
           <Text style={styles.periodLabel}>Période : </Text>
-          <Text style={styles.periodValue}>Novembre 2026</Text>
+          <Text style={styles.periodValue}>{periodConcerne}</Text>
           <Ionicons
             name="chevron-down"
             size={14}
@@ -49,13 +157,25 @@ export default function Revenue() {
             style={styles.periodChevron}
           />
         </TouchableOpacity>
-        <Text style={styles.operationsCountText}>3 opérations</Text>
+        <Text style={styles.operationsCountText}>
+          {items.length} opérations
+        </Text>
+        <MonthYearPicker
+          periodConcerne={periodConcerne}
+          setPeriodConcerne={setPeriodConcerne}
+          isOpen={isDateYearPickerOpen}
+          setIsOpen={setIsDateYearPickerOpen}
+        />
       </View>
 
       {/* Carte : Total des Revenus */}
       <View style={styles.totalCard}>
-        <Text style={styles.totalCardLabel}>Total des Revenus (Novembre)</Text>
-        <Text style={styles.totalCardAmount}>+ 740 000 Ar</Text>
+        <Text style={styles.totalCardLabel}>
+          Total des Revenus ({periodConcerne})
+        </Text>
+        <Text style={styles.totalCardAmount}>
+          +&nbsp;{formatAmount(Number(totalIncome))}
+        </Text>
 
         <View style={styles.badgeContainer}>
           <Ionicons
@@ -64,7 +184,9 @@ export default function Revenue() {
             color="#FFFFFF"
             style={styles.badgeIcon}
           />
-          <Text style={styles.badgeText}>3 Entrées enregistrées</Text>
+          <Text style={styles.badgeText}>
+            {items.length} Entrées enregistrées
+          </Text>
         </View>
       </View>
 
@@ -75,43 +197,27 @@ export default function Revenue() {
         showsVerticalScrollIndicator={false}
       >
         {/* 1. Salaire */}
-        <View style={styles.transactionCard}>
-          <View style={[styles.transIconBg, { backgroundColor: "#E1F5EC" }]}>
-            <FontAwesome5 name="wallet" size={16} color="#0A5C36" />
-          </View>
-          <View style={styles.transInfo}>
-            <Text style={styles.transTitle}>Salaire</Text>
-            <Text style={styles.transDate}>05 nov. 2026</Text>
-          </View>
-          <Text style={styles.amountGreen}>+ 420 000 Ar</Text>
-        </View>
-
-        {/* 2. Transfert (client) */}
-        <View style={styles.transactionCard}>
-          <View style={[styles.transIconBg, { backgroundColor: "#E3F2FD" }]}>
-            <Ionicons name="card-outline" size={18} color="#1E88E5" />
-          </View>
-          <View style={styles.transInfo}>
-            <Text style={styles.transTitle}>Transfert (client)</Text>
-            <Text style={styles.transDate}>02 nov. 2026</Text>
-          </View>
-          <Text style={styles.amountGreen}>+ 120 000 Ar</Text>
-        </View>
-
-        {/* 3. Épargne */}
-        <View style={styles.transactionCard}>
-          <View style={[styles.transIconBg, { backgroundColor: "#E1F5EC" }]}>
-            <MaterialCommunityIcons
-              name="piggy-bank-outline"
-              size={18}
-              color="#0A5C36"
-            />
-          </View>
-          <View style={styles.transInfo}>
-            <Text style={styles.transTitle}>Épargne</Text>
-            <Text style={styles.transDate}>28 oct. 2026</Text>
-          </View>
-          <Text style={styles.amountGreen}>+ 200 000 Ar</Text>
+        <View>
+          {items.map((item) => (
+            <View style={styles.transactionCard}>
+              <View
+                style={[styles.transIconBg, { backgroundColor: "#E1F5EC" }]}
+              >
+                <Ionicons
+                  name={item.icon as keyof typeof Ionicons.glyphMap}
+                  size={16}
+                  color="#0A5C36"
+                />
+              </View>
+              <View style={styles.transInfo}>
+                <Text style={styles.transTitle}>{item.title}</Text>
+                <Text style={styles.transDate}>{item.description}</Text>
+              </View>
+              <Text style={styles.amountGreen}>
+                +&nbsp;{formatAmount(Number(item.amount))}
+              </Text>
+            </View>
+          ))}
         </View>
       </ScrollView>
     </SafeAreaView>
