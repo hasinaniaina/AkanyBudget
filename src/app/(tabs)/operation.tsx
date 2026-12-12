@@ -114,7 +114,9 @@ export default function OperationsScreen() {
           <Tous operations={operations} budgets={budgets} sources={sources} />
         )}
         {activeTab == "income" && <Revenue />}
-        {activeTab == "spent" && <Depense />}
+        {activeTab == "spent" && (
+          <Depense operations={operations} budgets={budgets} />
+        )}
         {activeTab == "transfert" && <Transfert />}
 
         {/* Bouton Flottant (+) en bas à droite */}

@@ -6,7 +6,7 @@ import { Operation } from "@/models/operation";
 import { Source } from "@/models/source";
 import { formatAmount, formatShortDate } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -175,8 +175,6 @@ export default function Tous({
       totalTransfert: transfert,
     };
   }, [operations, budgets, sources, searchQuery, periodConcerne]);
-
-  useEffect(() => {}, [searchQuery]);
 
   const renderItem = ({ item }: { item: OperationJoinOtherTableInterface }) => (
     <View style={styles.operationItem}>
