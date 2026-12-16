@@ -23,7 +23,7 @@ type OperationType = "spent" | "transfert" | "income";
 export type FilterOperationType = OperationType | "all";
 
 export default function OperationsScreen() {
-  const { openNewOperationModal, setOperationType } = useStore();
+  const { openNewOperationModal, setOperationType, operationType } = useStore();
   const refreshVersion = useStore((s) => s.refreshVersion);
 
   const [budgets, setBudgets] = useState<Budget[]>([]);
@@ -39,7 +39,8 @@ export default function OperationsScreen() {
     setSources(allSource);
   }, [refreshVersion]);
 
-  const [activeTab, setActiveTab] = useState<FilterOperationType>("all");
+  const [activeTab, setActiveTab] =
+    useState<FilterOperationType>(operationType);
 
   return (
     <>

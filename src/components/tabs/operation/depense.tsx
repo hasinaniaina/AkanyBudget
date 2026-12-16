@@ -7,6 +7,7 @@ import { formatAmount, formatShortDate } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
 import {
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -178,34 +179,49 @@ export default function Depense({
       </View>
 
       {/* --- LISTE DES DÉPENSES --- */}
-
-      <ScrollView
-        contentContainerStyle={styles.scrollContainer}
-        showsVerticalScrollIndicator={false}
-      >
-        <View>
-          {items.map((item) => (
-            <View style={styles.transactionCard} key={item.id}>
-              <View
-                style={[styles.transIconBg, { backgroundColor: "#FFEBEE" }]}
-              >
-                <Ionicons
-                  name={item.icon as keyof typeof Ionicons.glyphMap}
-                  size={18}
-                  color="#E53935"
-                />
+      {items.length > 0 ? (
+        <ScrollView
+          contentContainerStyle={styles.scrollContainer}
+          showsVerticalScrollIndicator={false}
+        >
+          <View>
+            {items.map((item) => (
+              <View style={styles.transactionCard} key={item.id}>
+                <View
+                  style={[styles.transIconBg, { backgroundColor: "#FFEBEE" }]}
+                >
+                  <Ionicons
+                    name={item.icon as keyof typeof Ionicons.glyphMap}
+                    size={18}
+                    color="#E53935"
+                  />
+                </View>
+                <View style={styles.transInfo}>
+                  <Text style={styles.transTitle}>{item.title}</Text>
+                  <Text style={styles.transDate}>{item.description}</Text>
+                </View>
+                <Text style={styles.amountRed}>
+                  - {formatAmount(Number(item.amount))}
+                </Text>
               </View>
-              <View style={styles.transInfo}>
-                <Text style={styles.transTitle}>{item.title}</Text>
-                <Text style={styles.transDate}>{item.description}</Text>
-              </View>
-              <Text style={styles.amountRed}>
-                - {formatAmount(Number(item.amount))}
-              </Text>
-            </View>
-          ))}
+            ))}
+          </View>
+        </ScrollView>
+      ) : (
+        <View style={styles.emptyContainer}>
+          {/* Remplace par <Image source={require('./assets/empty-budget.png')} style={styles.emptyImage} /> */}
+          <View style={styles.illustrationPlaceholder}>
+            <Image
+              source={require("@/assets/images/empty-operation.png")}
+              style={styles.emptyImage}
+            />
+          </View>
+          <Text style={styles.emptyTitle}>Aucun Dépense enregistré</Text>
+          <Text style={styles.emptySubtitle}>
+            Ta liste de dépenses est vide
+          </Text>
         </View>
-      </ScrollView>
+      )}
     </SafeAreaView>
   );
 }
@@ -349,5 +365,36 @@ const styles = StyleSheet.create({
     fontSize: FontSizes.small,
     fontWeight: "bold",
     color: FieldsColors.red,
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingBottom: 40,
+  },
+  illustrationPlaceholder: {
+    width: 120,
+    height: 110,
+    borderRadius: 24,
+    backgroundColor: "#EFF7F3",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  emptyImage: {
+    width: 150,
+    height: 120,
+    resizeMode: "contain",
+    marginBottom: 14,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#343A40",
+    marginBottom: 6,
+  },
+  emptySubtitle: {
+    fontSize: 13.5,
+    color: "#7D868E",
   },
 });
