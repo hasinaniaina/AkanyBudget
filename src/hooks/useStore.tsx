@@ -1,5 +1,8 @@
 import { create } from "zustand";
 
+type OperationType = "spent" | "transfert" | "income";
+type FilterOperationType = OperationType | "all";
+
 interface ModalState {
   isModalNewOperationOpen: boolean;
 
@@ -19,6 +22,9 @@ interface ModalState {
 
   refreshVersion: number;
   refreshOperations: () => void;
+
+  operationType: FilterOperationType;
+  setOperationType: (type: FilterOperationType) => void;
 }
 
 export const useStore = create<ModalState>((set) => ({
@@ -43,4 +49,7 @@ export const useStore = create<ModalState>((set) => ({
   refreshVersion: 0,
   refreshOperations: () =>
     set((state) => ({ refreshVersion: state.refreshVersion + 1 })),
+
+  operationType: "all",
+  setOperationType: (type) => set({ operationType: type }),
 }));

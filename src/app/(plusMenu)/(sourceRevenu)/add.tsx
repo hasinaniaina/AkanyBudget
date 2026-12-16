@@ -1,4 +1,6 @@
+import { FilterOperationType } from "@/app/(tabs)/operation";
 import { FieldsColors, FontSizes } from "@/constants/theme";
+import { useStore } from "@/hooks/useStore";
 import { Source } from "@/models/source";
 import { insertSource, updateSource } from "@/services/source";
 import { generateId, parseBoolean } from "@/utils";
@@ -60,7 +62,9 @@ const sourceTmp = {
 };
 
 export default function AddRevenueSourceScreen() {
-  const { theSource } = useLocalSearchParams();
+  const { openNewOperationModal, setOperationType } = useStore();
+  const { theSource, view, viewTabType } = useLocalSearchParams();
+
   const editingSource: Source = theSource
     ? JSON.parse(theSource as string)
     : undefined;
@@ -139,7 +143,15 @@ export default function AddRevenueSourceScreen() {
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.7}
-          onPress={() => router.push("/(plusMenu)/sourceRevenu")}
+          onPress={() => {
+            if (view && view == "addOperation") {
+              router.push("/(tabs)/operation");
+              openNewOperationModal();
+              setOperationType(viewTabType as FilterOperationType);
+            } else {
+              router.push("/(plusMenu)/sourceRevenu");
+            }
+          }}
         >
           <Ionicons name="chevron-back" size={22} color={FieldsColors.green} />
         </TouchableOpacity>

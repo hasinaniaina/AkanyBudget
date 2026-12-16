@@ -7,7 +7,7 @@ import { getAllBudget } from "@/services/budget";
 import { getAllComptes } from "@/services/compte";
 import { formatDate } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import {
   StyleSheet,
@@ -25,9 +25,11 @@ interface isOpenInterface {
 export default function Depense({
   operation,
   setOperation,
+  onClose,
 }: {
   operation: Operation;
   setOperation: (val: Operation) => void;
+  onClose: () => void;
 }) {
   const budgets = getAllBudget();
   const comptes = getAllComptes();
@@ -126,44 +128,64 @@ export default function Depense({
       </View>
 
       {/* 3. CATÉGORIE */}
-      <Text style={styles.label}>Catégorie</Text>
+      <Text style={styles.label}>Type de dépense</Text>
 
       {/* 1. Le TouchableOpacity déclencheur */}
-      <TouchableOpacity
-        style={styles.selectInput}
-        activeOpacity={0.7}
-        onPress={() => {
-          setIsOpen({ ...isOpen, categorie: !isOpen.categorie });
-          if (isOpen.compte) {
-            setIsOpen({ ...isOpen, compte: !isOpen.compte });
-          }
-        }}
-      >
-        <Text
-          style={[
-            styles.selectText,
-            !operation.label_budget && styles.placeholderText,
-          ]}
+      <View style={[styles.row, { alignItems: "center" }]}>
+        <TouchableOpacity
+          style={[styles.selectInput, { flex: 1, marginRight: 10 }]}
+          activeOpacity={0.7}
+          onPress={() => {
+            setIsOpen({ ...isOpen, categorie: !isOpen.categorie });
+            if (isOpen.compte) {
+              setIsOpen({ ...isOpen, compte: !isOpen.compte });
+            }
+          }}
         >
-          {operation.label_budget || placeholder}
-        </Text>
-        <Ionicons
-          name={isOpen.categorie ? "chevron-up" : "chevron-down"}
-          size={16}
-          color="#1A332B"
+          <Text
+            style={[
+              styles.selectText,
+              !operation.label_budget && styles.placeholderText,
+            ]}
+          >
+            {operation.label_budget || placeholder}
+          </Text>
+          <Ionicons
+            name={isOpen.categorie ? "chevron-up" : "chevron-down"}
+            size={16}
+            color="#1A332B"
+          />
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.addButton}
+          onPress={() => {
+            router.push({
+              pathname: "/(tabs)/(budget)/nouvelleBudget",
+              params: {
+                view: "addOperation",
+                viewTabType: "spent",
+              },
+            });
+            onClose();
+          }}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="add" size={18} color="#557065" />
+        </TouchableOpacity>
+      </View>
+      <View style={styles.customDropdownContainer}>
+        <CustomDropdown
+          options={options.categorie}
+          selectedValue={placeholder}
+          model={operation}
+          typeField="Budget"
+          isOpen={isOpen.categorie}
+          setIsOpen={() => {
+            setIsOpen({ ...isOpen, categorie: !isOpen.categorie });
+          }}
+          onSelect={setOperation}
         />
-      </TouchableOpacity>
-      <CustomDropdown
-        options={options.categorie}
-        selectedValue={placeholder}
-        model={operation}
-        typeField="Budget"
-        isOpen={isOpen.categorie}
-        setIsOpen={() => {
-          setIsOpen({ ...isOpen, categorie: !isOpen.categorie });
-        }}
-        onSelect={setOperation}
-      />
+      </View>
 
       {/* 4. DATE ET COMPTE */}
       <View style={styles.row}>
@@ -266,6 +288,9 @@ const styles = StyleSheet.create({
     padding: 4,
     marginBottom: 4,
   },
+  customDropdownContainer: {
+    width: "90%",
+  },
   typeButton: {
     flex: 1,
     paddingVertical: 10,
@@ -326,6 +351,14 @@ const styles = StyleSheet.create({
     fontSize: FontSizes.small,
     fontWeight: "600",
     color: "#1A332B",
+  },
+  addButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "#F0F5F2",
+    justifyContent: "center",
+    alignItems: "center",
   },
   row: {
     flexDirection: "row",

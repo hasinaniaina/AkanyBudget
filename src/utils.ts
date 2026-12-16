@@ -99,9 +99,6 @@ export async function getUserConnected(): Promise<boolean> {
 
   if (localSessionToken != null && userId != null) {
     const users = getAllUsers();
-
-    console.log(userId);
-
     if (users.length > 0) {
       users.map((user) => {
         if (user.id == userId) {

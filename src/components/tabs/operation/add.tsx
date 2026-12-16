@@ -6,6 +6,7 @@ import { getAllComptes, updateCompte } from "@/services/compte";
 import { insertOperation } from "@/services/operation";
 import { getIdCurrentUser } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Dimensions,
@@ -23,19 +24,39 @@ import Depense from "./add/depense";
 import Revenu from "./add/revenu";
 import Transfert from "./add/transfert";
 
+type OperationType = "spent" | "transfert" | "income";
+type FilterOperationType = OperationType | "all";
+
 interface CustomBottomSheetProps {
   visible: boolean;
   onClose: () => void;
-  onSave?: (operation: any) => void;
+  operationType: FilterOperationType;
 }
 
 export default function CustomBottomSheet({
   visible,
   onClose,
-  onSave,
+  operationType,
 }: CustomBottomSheetProps) {
+  if (!visible) return null;
+
+  const { backType } = useLocalSearchParams();
+
   const refreshOperations = useStore((s) => s.refreshOperations);
-  const [type, setType] = useState<"spent" | "income" | "transfert">("spent");
+
+  function resolveTypeOperation(type: FilterOperationType): OperationType {
+    switch (type) {
+      case "income":
+        return "income";
+      case "transfert":
+        return "transfert";
+      default:
+        return "spent";
+    }
+  }
+
+  const typeOp = resolveTypeOperation(operationType);
+  const [type, setType] = useState<FilterOperationType>(typeOp);
 
   const initOperation: Operation = {
     id: "",
@@ -46,7 +67,7 @@ export default function CustomBottomSheet({
     label_compte: "",
     id_budget: "",
     label_budget: "",
-    type_operation: "spent",
+    type_operation: type,
     date: new Date().toLocaleDateString(),
     description: "",
     from_transfert: "",
@@ -82,7 +103,10 @@ export default function CustomBottomSheet({
     };
   }, []);
 
-  if (!visible) return null;
+  // useEffect(() => {
+  //   const opType = backType ? (backType as FilterOperationType) : operationType;
+  //   setType(opType);
+  // }, [operationType]);
 
   const handleSave = () => {
     let insertedOperation = false;
@@ -246,6 +270,7 @@ export default function CustomBottomSheet({
                   <View style={styles.typeContainer}>
                     {(["spent", "income", "transfert"] as const).map((item) => {
                       const isActive = type === item;
+
                       return (
                         <TouchableOpacity
                           key={item}
@@ -261,6 +286,7 @@ export default function CustomBottomSheet({
                             setType(item);
                           }}
                           activeOpacity={0.8}
+                          disabled={isActive ? false : true}
                         >
                           <Text
                             style={[
@@ -281,10 +307,15 @@ export default function CustomBottomSheet({
                     <Depense
                       operation={operation}
                       setOperation={setOperation}
+                      onClose={onClose}
                     />
                   )}
                   {type == "income" && (
-                    <Revenu operation={operation} setOperation={setOperation} />
+                    <Revenu
+                      operation={operation}
+                      setOperation={setOperation}
+                      onClose={onClose}
+                    />
                   )}
                   {type == "transfert" && (
                     <Transfert

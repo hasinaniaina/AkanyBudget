@@ -8,10 +8,9 @@ import { FieldsColors, FontSizes, PaddingBottom } from "@/constants/theme";
 import { useStore } from "@/hooks/useStore";
 import { Budget } from "@/models/budget";
 import { insertBudget, updateBudget } from "@/services/budget";
-import { generateId, parseBoolean } from "@/utils";
+import { generateId, getIdCurrentUser, parseBoolean } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import * as SecureStore from "expo-secure-store";
 import React, { useEffect, useState } from "react";
 import {
   ScrollView,
@@ -24,6 +23,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
+import { FilterOperationType } from "../operation";
 
 // Palette de couleurs inspirée de l'image
 const COLORS_LIST = [
@@ -51,8 +51,15 @@ let initBudget: Budget = {
 };
 
 export default function CategoryFormScreen() {
+  const {
+    isModalCategorieIconOpen,
+    closeCategorieIconModal,
+    openCategorieIconModal,
+  } = useStore();
+
   const refreshOperations = useStore((s) => s.refreshOperations);
-  const { budgetParam } = useLocalSearchParams();
+  const { openNewOperationModal, setOperationType } = useStore();
+  const { budgetParam, view, viewTabType } = useLocalSearchParams();
 
   const parsedBudget: Budget | undefined = React.useMemo(() => {
     if (!budgetParam) return undefined;
@@ -63,8 +70,6 @@ export default function CategoryFormScreen() {
     }
   }, [budgetParam]);
 
-  const idUserConnected = SecureStore.getItem("logged_user_id");
-
   const [budget, setBudget] = useState<Budget>(
     parsedBudget && parsedBudget.id !== "" ? parsedBudget : initBudget,
   );
@@ -72,26 +77,17 @@ export default function CategoryFormScreen() {
   const [selectedColor, setSelectedColor] = useState("#0A7B3E");
   const [isStatutActive, setIsStatutActive] = useState(budget.status);
 
+  const now = new Date();
   const [isDateYearPickerOpen, setIsDateYearPickerOpen] =
     useState<boolean>(false);
-
-  const now = new Date();
-
   const currentPeriodConcerne =
     DEFAULT_MONTHS_FR[now.getMonth()] + " " + now.getFullYear();
-
   const [periodConcerne, setPeriodConcerne] = useState<string>(
     budget.period || currentPeriodConcerne,
   );
 
-  const {
-    isModalCategorieIconOpen,
-    closeCategorieIconModal,
-    openCategorieIconModal,
-  } = useStore();
-
   const saveBudget = () => {
-    budget.id_user = idUserConnected!;
+    budget.id_user = getIdCurrentUser() as string;
 
     if (budget.label != "") {
       const unique_id = generateId();
@@ -192,7 +188,14 @@ export default function CategoryFormScreen() {
           activeOpacity={0.7}
           onPress={() => {
             setBudget(initBudget);
-            router.push("/(tabs)/budget");
+
+            if (view && view == "addOperation") {
+              router.push("/(tabs)/operation");
+              openNewOperationModal();
+              setOperationType(viewTabType as FilterOperationType);
+            } else {
+              router.push("/(tabs)/budget");
+            }
           }}
         >
           <Ionicons name="chevron-back" size={20} color={FieldsColors.green} />

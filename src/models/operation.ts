@@ -1,3 +1,6 @@
+type OperationType = "spent" | "transfert" | "income";
+type FilterOperationType = OperationType | "all";
+
 export interface Operation {
   id: string;
   id_user: string;
@@ -7,7 +10,7 @@ export interface Operation {
   label_compte: string;
   id_budget: string;
   label_budget: string;
-  type_operation: "spent" | "transfert" | "income";
+  type_operation: FilterOperationType;
   date: string;
   description: string;
   from_transfert?: string;

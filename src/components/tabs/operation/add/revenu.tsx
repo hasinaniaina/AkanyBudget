@@ -7,6 +7,7 @@ import { getAllComptes } from "@/services/compte";
 import { getAllSources } from "@/services/source";
 import { formatDate } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import { useState } from "react";
 import {
   StyleSheet,
@@ -24,9 +25,11 @@ interface isOpenInterface {
 export default function Revenu({
   operation,
   setOperation,
+  onClose,
 }: {
   operation: Operation;
   setOperation: (val: Operation) => void;
+  onClose: () => void;
 }) {
   const sources = getAllSources();
   const comptes = getAllComptes();
@@ -121,42 +124,62 @@ export default function Revenu({
       {/* 3. CATÉGORIE */}
       <Text style={styles.label}>Source</Text>
       {/* 1. Le TouchableOpacity déclencheur */}
-      <TouchableOpacity
-        style={styles.selectInput}
-        activeOpacity={0.7}
-        onPress={() => {
-          setIsOpen({ ...isOpen, source: !isOpen.source });
-          if (isOpen.compte) {
-            setIsOpen({ ...isOpen, compte: !isOpen.compte });
-          }
-        }}
-      >
-        <Text
-          style={[
-            styles.selectText,
-            !operation.label_source && styles.placeholderText,
-          ]}
+      <View style={[styles.row, { alignItems: "center" }]}>
+        <TouchableOpacity
+          style={[styles.selectInput, , { flex: 1, marginRight: 10 }]}
+          activeOpacity={0.7}
+          onPress={() => {
+            setIsOpen({ ...isOpen, source: !isOpen.source });
+            if (isOpen.compte) {
+              setIsOpen({ ...isOpen, compte: !isOpen.compte });
+            }
+          }}
         >
-          {operation.label_source || placeholder}
-        </Text>
-        <Ionicons
-          name={isOpen.source ? "chevron-up" : "chevron-down"}
-          size={16}
-          color="#1A332B"
-        />
-      </TouchableOpacity>
+          <Text
+            style={[
+              styles.selectText,
+              !operation.label_source && styles.placeholderText,
+            ]}
+          >
+            {operation.label_source || placeholder}
+          </Text>
+          <Ionicons
+            name={isOpen.source ? "chevron-up" : "chevron-down"}
+            size={16}
+            color="#1A332B"
+          />
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.addButton}
+          onPress={() => {
+            router.push({
+              pathname: "/(plusMenu)/(sourceRevenu)/add",
+              params: {
+                view: "addOperation",
+                viewTabType: "income",
+              },
+            });
+            onClose();
+          }}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="add" size={18} color="#557065" />
+        </TouchableOpacity>
+      </View>
 
-      <CustomDropdown
-        options={options.source}
-        selectedValue={placeholder}
-        model={operation}
-        typeField="Source"
-        isOpen={isOpen.source}
-        setIsOpen={() => {
-          setIsOpen({ ...isOpen, source: !isOpen.source });
-        }}
-        onSelect={setOperation}
-      />
+      <View style={styles.customDropdownContainer}>
+        <CustomDropdown
+          options={options.source}
+          selectedValue={placeholder}
+          model={operation}
+          typeField="Source"
+          isOpen={isOpen.source}
+          setIsOpen={() => {
+            setIsOpen({ ...isOpen, source: !isOpen.source });
+          }}
+          onSelect={setOperation}
+        />
+      </View>
 
       {/* 4. DATE ET COMPTE */}
       <View style={styles.row}>
@@ -329,5 +352,17 @@ const styles = StyleSheet.create({
     color: "#1A332B",
     height: "100%",
     paddingVertical: 0,
+  },
+
+  addButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "#F0F5F2",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  customDropdownContainer: {
+    width: "90%",
   },
 });

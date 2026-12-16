@@ -19,14 +19,11 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-interface TotalOperationInterface {
-  spent: string;
-  income: string;
-  transfert: string;
-}
+type OperationType = "spent" | "transfert" | "income";
+export type FilterOperationType = OperationType | "all";
 
 export default function OperationsScreen() {
-  const { isModalNewOperationOpen, openNewOperationModal } = useStore();
+  const { openNewOperationModal, setOperationType } = useStore();
   const refreshVersion = useStore((s) => s.refreshVersion);
 
   const [budgets, setBudgets] = useState<Budget[]>([]);
@@ -42,9 +39,7 @@ export default function OperationsScreen() {
     setSources(allSource);
   }, [refreshVersion]);
 
-  const [activeTab, setActiveTab] = useState<
-    "all" | "income" | "spent" | "transfert"
-  >("all");
+  const [activeTab, setActiveTab] = useState<FilterOperationType>("all");
 
   return (
     <>
@@ -56,7 +51,9 @@ export default function OperationsScreen() {
         <View style={styles.tabsContainer}>
           <TouchableOpacity
             style={[styles.tab, activeTab === "all" && styles.activeTab]}
-            onPress={() => setActiveTab("all")}
+            onPress={() => {
+              setActiveTab("all");
+            }}
           >
             <Text
               style={[
@@ -70,7 +67,9 @@ export default function OperationsScreen() {
 
           <TouchableOpacity
             style={[styles.tab, activeTab === "income" && styles.activeTab]}
-            onPress={() => setActiveTab("income")}
+            onPress={() => {
+              setActiveTab("income");
+            }}
           >
             <Text
               style={[
@@ -84,7 +83,9 @@ export default function OperationsScreen() {
 
           <TouchableOpacity
             style={[styles.tab, activeTab === "spent" && styles.activeTab]}
-            onPress={() => setActiveTab("spent")}
+            onPress={() => {
+              setActiveTab("spent");
+            }}
           >
             <Text
               style={[
@@ -97,7 +98,9 @@ export default function OperationsScreen() {
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.tab, activeTab === "transfert" && styles.activeTab]}
-            onPress={() => setActiveTab("transfert")}
+            onPress={() => {
+              setActiveTab("transfert");
+            }}
           >
             <Text
               style={[
@@ -125,7 +128,10 @@ export default function OperationsScreen() {
         <TouchableOpacity
           style={styles.floatingButton}
           activeOpacity={0.85}
-          onPress={openNewOperationModal}
+          onPress={() => {
+            openNewOperationModal();
+            setOperationType(activeTab);
+          }}
         >
           <Ionicons name="add" size={24} color="#FFFFFF" />
         </TouchableOpacity>
