@@ -29,7 +29,7 @@ export default function VerifyEmailScreen() {
   const inputRefs = useRef<Array<TextInput | null>>([]);
 
   // Fonction centralisée pour valider et traiter les 6 chiffres
-  const processCompleteCode = (enteredCode: string) => {
+  const processCompleteCode = async (enteredCode: string) => {
     const digits = enteredCode.split("");
     setCode(digits);
 
@@ -44,12 +44,16 @@ export default function VerifyEmailScreen() {
           id: generateId(),
         };
 
-        insertUser(user);
-        saveUserSession(user.id!);
+        const UserIsInserted = insertUser(user);
+        if (UserIsInserted) {
+          const sessionSaved = await saveUserSession(user.id!);
 
-        router.push({
-          pathname: "/(tabs)",
-        });
+          if (sessionSaved) {
+            router.push({
+              pathname: "/(tabs)",
+            });
+          }
+        }
       } else if (view == "forgetPassword") {
         router.push({
           pathname: "/(auth)/passwordChange",

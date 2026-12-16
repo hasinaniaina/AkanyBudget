@@ -29,25 +29,6 @@ interface CustomBottomSheetProps {
   onSave?: (operation: any) => void;
 }
 
-const initOperation: Operation = {
-  id: "",
-  id_user: getIdCurrentUser()!,
-  id_compte: "",
-  id_source: "",
-  label_source: "",
-  label_compte: "",
-  id_budget: "",
-  label_budget: "",
-  type_operation: "spent",
-  date: new Date().toLocaleDateString(),
-  description: "",
-  from_transfert: "",
-  to_transfert: "",
-  from_transfert_label: "",
-  to_transfert_label: "",
-  amount: "",
-};
-
 export default function CustomBottomSheet({
   visible,
   onClose,
@@ -55,6 +36,25 @@ export default function CustomBottomSheet({
 }: CustomBottomSheetProps) {
   const refreshOperations = useStore((s) => s.refreshOperations);
   const [type, setType] = useState<"spent" | "income" | "transfert">("spent");
+
+  const initOperation: Operation = {
+    id: "",
+    id_user: getIdCurrentUser() as string,
+    id_compte: "",
+    id_source: "",
+    label_source: "",
+    label_compte: "",
+    id_budget: "",
+    label_budget: "",
+    type_operation: "spent",
+    date: new Date().toLocaleDateString(),
+    description: "",
+    from_transfert: "",
+    to_transfert: "",
+    from_transfert_label: "",
+    to_transfert_label: "",
+    amount: "",
+  };
 
   const [operation, setOperation] = useState<Operation>(initOperation);
 

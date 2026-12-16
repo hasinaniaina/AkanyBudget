@@ -66,6 +66,8 @@ export function generateId(length: number = 32): string {
 // Fonction pour sauvegarder le token après authentification réussie
 export async function saveUserSession(userId: string): Promise<boolean> {
   try {
+    console.log(userId);
+
     // 1. Générer un jeton de session local unique
     const localSessionToken = Crypto.randomUUID();
     // 2. Le stocker de manière sécurisée sur le téléphone
@@ -89,13 +91,16 @@ export async function handleLogout() {
 
 export async function getUserConnected(): Promise<boolean> {
   let userConnected = false;
+
   const localSessionToken = await SecureStore.getItemAsync(
     "local_session_token",
   );
   const userId = await SecureStore.getItemAsync("logged_user_id");
 
-  if (localSessionToken && userId) {
+  if (localSessionToken != null && userId != null) {
     const users = getAllUsers();
+
+    console.log(userId);
 
     if (users.length > 0) {
       users.map((user) => {

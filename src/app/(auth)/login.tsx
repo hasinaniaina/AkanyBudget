@@ -40,14 +40,16 @@ export default function LoginScreen() {
     const users = getAllUsers();
 
     if (users.length > 0) {
-      users.map((user) => {
+      users.map(async (user) => {
         if (identifier == user.email || identifier == user.phone) {
           if (password == user.password) {
-            saveUserSession(user.id!);
+            let savedSession = await saveUserSession(user.id!);
 
-            router.push({
-              pathname: "/(tabs)",
-            });
+            if (savedSession) {
+              router.push({
+                pathname: "/(tabs)",
+              });
+            }
           } else {
             Toast.show({
               type: "error",
