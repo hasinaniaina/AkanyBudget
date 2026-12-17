@@ -1,6 +1,11 @@
 import { FieldsColors, FontSizes, PaddingBottom } from "@/constants/theme";
-import { Compte } from "@/models/compte";
-import { getAllComptes, insertCompte, updateCompte } from "@/services/compte";
+import { Patrimoine } from "@/models/patrimoine";
+import { insertCompte } from "@/services/compte";
+import {
+  getAllPatrimoine,
+  insertPatrimoine,
+  updatePatrimoine,
+} from "@/services/patrimoine";
 import { generateId, getIdCurrentUser } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -45,7 +50,7 @@ const formatAr = (value: number): string => {
 };
 
 export default function InitialBalanceScreen() {
-  const comptes: Compte[] = getAllComptes();
+  const patrimoine: Patrimoine[] = getAllPatrimoine();
 
   const initBalances: InitialBalances = {
     cash: { wallet: "", chestPiggyBank: "" },
@@ -63,46 +68,52 @@ export default function InitialBalanceScreen() {
   type BalanceSection = keyof InitialBalances; // "cash" | "bank" | "mobileMoney"
   type BalanceField<S extends BalanceSection> = keyof InitialBalances[S];
 
-  if (comptes.length > 0) {
-    comptes.map((compte) => {
-      const nameCompteSplited = compte.name.split("_");
-      if (nameCompteSplited[0] == "cash" && nameCompteSplited[1] == "wallet") {
-        initBalances.cash.wallet = compte.amount;
+  if (patrimoine.length > 0) {
+    patrimoine.map((patrimoine) => {
+      const namePatrimoineSplited = patrimoine.name.split("_");
+      if (
+        namePatrimoineSplited[0] == "cash" &&
+        namePatrimoineSplited[1] == "wallet"
+      ) {
+        initBalances.cash.wallet = patrimoine.amount;
       }
 
       if (
-        nameCompteSplited[0] == "cash" &&
-        nameCompteSplited[1] == "chestPiggyBank"
+        namePatrimoineSplited[0] == "cash" &&
+        namePatrimoineSplited[1] == "chestPiggyBank"
       ) {
-        initBalances.cash.chestPiggyBank = compte.amount;
+        initBalances.cash.chestPiggyBank = patrimoine.amount;
       }
 
       if (
-        nameCompteSplited[0] == "bank" &&
-        nameCompteSplited[1] == "checkingAccount"
+        namePatrimoineSplited[0] == "bank" &&
+        namePatrimoineSplited[1] == "checkingAccount"
       ) {
-        initBalances.bank.checkingAccount = compte.amount;
-      }
-      if (nameCompteSplited[0] == "bank" && nameCompteSplited[1] == "savings") {
-        initBalances.bank.savings = compte.amount;
+        initBalances.bank.checkingAccount = patrimoine.amount;
       }
       if (
-        nameCompteSplited[0] == "mobileMoney" &&
-        nameCompteSplited[1] == "mvola"
+        namePatrimoineSplited[0] == "bank" &&
+        namePatrimoineSplited[1] == "savings"
       ) {
-        initBalances.mobileMoney.mvola = compte.amount;
+        initBalances.bank.savings = patrimoine.amount;
       }
       if (
-        nameCompteSplited[0] == "mobileMoney" &&
-        nameCompteSplited[1] == "airtelMoney"
+        namePatrimoineSplited[0] == "mobileMoney" &&
+        namePatrimoineSplited[1] == "mvola"
       ) {
-        initBalances.mobileMoney.airtelMoney = compte.amount;
+        initBalances.mobileMoney.mvola = patrimoine.amount;
       }
       if (
-        nameCompteSplited[0] == "mobileMoney" &&
-        nameCompteSplited[1] == "orangeMoney"
+        namePatrimoineSplited[0] == "mobileMoney" &&
+        namePatrimoineSplited[1] == "airtelMoney"
       ) {
-        initBalances.mobileMoney.orangeMoney = compte.amount;
+        initBalances.mobileMoney.airtelMoney = patrimoine.amount;
+      }
+      if (
+        namePatrimoineSplited[0] == "mobileMoney" &&
+        namePatrimoineSplited[1] == "orangeMoney"
+      ) {
+        initBalances.mobileMoney.orangeMoney = patrimoine.amount;
       }
     });
   }
@@ -144,9 +155,11 @@ export default function InitialBalanceScreen() {
   }, [balances]);
 
   const saveBalance = (balances: InitialBalances) => {
-    const allCompte = getAllComptes();
-    const comptes: Compte[] = allCompte.length > 0 ? allCompte : [];
+    const allPatrimoine = getAllPatrimoine() || [];
+    const patrimoines: Patrimoine[] =
+      allPatrimoine.length > 0 ? allPatrimoine : [];
 
+    // display cash or bank or mobileMoney
     const sectionKeys = Object.keys(balances) as BalanceSection[];
     const currentUserId = getIdCurrentUser();
 
@@ -156,25 +169,25 @@ export default function InitialBalanceScreen() {
       >[];
 
       for (const field of fieldKeys) {
-        if (allCompte.length == 0) {
-          comptes.push({
+        if (patrimoines.length == 0) {
+          patrimoines.push({
             id: generateId(),
             id_user: currentUserId!,
             name: (section + "_" + field)!,
             amount: balances[section][field],
           });
         } else {
-          const index = comptes.findIndex(
+          const index = patrimoines.findIndex(
             (item) => item.name === section + "_" + field,
           );
-          comptes[index].amount = balances[section][field];
+          patrimoines[index].amount = balances[section][field];
         }
       }
     }
 
-    if (allCompte.length > 0) {
-      comptes.map((compte) => {
-        const updated = updateCompte(compte);
+    if (allPatrimoine.length > 0) {
+      patrimoines.map((patrimoine) => {
+        const updated = updatePatrimoine(patrimoine);
 
         if (updated) {
           Toast.show({
@@ -195,14 +208,15 @@ export default function InitialBalanceScreen() {
         }
       });
     } else {
-      comptes.map((compte) => {
-        const inserted = insertCompte(compte);
+      patrimoines.map((patrimoine) => {
+        const insertedCompte = insertCompte(patrimoine);
+        const insertedPatrimoine = insertPatrimoine(patrimoine);
 
-        if (inserted) {
+        if (insertedCompte && insertedPatrimoine) {
           Toast.show({
             type: "success",
             text1: "Insertion réussi",
-            text2: "L'insertion du compte à été réussi.",
+            text2: "L'insertion du patrimoine à été réussi.",
           });
           setTimeout(() => {
             router.push("/(tabs)/(dashboard)/compte");
@@ -211,7 +225,7 @@ export default function InitialBalanceScreen() {
           Toast.show({
             type: "error",
             text1: "Insertion Invalide",
-            text2: "Problème d'insertion du compte.",
+            text2: "Problème d'insertion du patrimoine.",
           });
         }
       });

@@ -14,6 +14,7 @@ import {
 import { SectionHeader } from "@/components/tabs/dashboard";
 import {
   FieldsColors as COLORS,
+  FieldsColors,
   FontSizes,
   PaddingBottom,
 } from "@/constants/theme";
@@ -230,17 +231,58 @@ export default function App() {
           </View>
 
           {/* Sélecteur d'année */}
-          <TouchableOpacity
-            style={styles.yearSelector}
-            onPress={() =>
-              setSelectedYear((year) => (year >= 2026 ? 2024 : year + 1))
-            }
-            activeOpacity={0.7}
+          <View
+            style={[
+              styles.row,
+              {
+                alignItems: "center",
+                marginBottom: 12,
+                justifyContent: "space-between",
+              },
+            ]}
           >
-            <Ionicons name="calendar-outline" size={18} color={COLORS.green} />
-            <Text style={styles.yearText}>Année {selectedYear}</Text>
-            <Ionicons name="chevron-down" size={15} color={COLORS.secondary} />
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.yearSelector}
+              onPress={() =>
+                setSelectedYear((year) => (year >= 2026 ? 2024 : year + 1))
+              }
+              activeOpacity={0.7}
+            >
+              <Ionicons
+                name="calendar-outline"
+                size={18}
+                color={COLORS.green}
+              />
+              <Text style={styles.yearText}>Année {selectedYear}</Text>
+              <Ionicons
+                name="chevron-down"
+                size={15}
+                color={COLORS.secondary}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.editButtonContainer}
+              onPress={() => router.push("/(tabs)/(dashboard)/modifyCompte")}
+            >
+              <TouchableOpacity
+                style={styles.editButtonContainer}
+                activeOpacity={0.8}
+              >
+                <Ionicons
+                  style={{
+                    color: FieldsColors.green,
+                    backgroundColor: "#FFF",
+                    padding: 4,
+                    borderRadius: 20,
+                  }}
+                  name="pencil"
+                  size={FontSizes.xsmall}
+                  color="#FFFFFF"
+                />
+              </TouchableOpacity>
+              <Text style={styles.addText}>Modifier patrimoine</Text>
+            </TouchableOpacity>
+          </View>
 
           {/* Solde total */}
           <View style={styles.balanceCard}>
@@ -441,6 +483,10 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
 
+  row: {
+    flexDirection: "row",
+  },
+
   brand: {
     flexDirection: "row",
     alignItems: "center",
@@ -497,7 +543,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 12,
     gap: 10,
-    marginBottom: 12,
+    flex: 0.4,
   },
 
   yearText: {
@@ -721,5 +767,32 @@ const styles = StyleSheet.create({
     color: "#91A69F",
     fontSize: 9,
     paddingVertical: 8,
+  },
+  editButtonContainer: {
+    flexDirection: "row",
+    backgroundColor: FieldsColors.green,
+    paddingVertical: 4,
+    borderRadius: 10,
+    elevation: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    flex: 0.5,
+  },
+  editButton: {
+    width: 20,
+    height: 20,
+    borderRadius: 17,
+    backgroundColor: "#0A5C36", // Vert principal AkanyBudget
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#0A5C36",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  addText: {
+    color: "#FFF",
+    fontWeight: "500",
   },
 });
