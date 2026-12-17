@@ -105,7 +105,6 @@ export function deleteDatabase() {
     db.execSync("DROP TABLE IF EXISTS operation;");
     db.execSync("DROP TABLE IF EXISTS initAssets;");
     db.execSync("DROP TABLE IF EXISTS compte;");
-    db.execSync("DROP TABLE IF EXISTS compte_amount;");
     console.log("Base de données supprimée avec succès.");
   } catch (error) {
     console.error(

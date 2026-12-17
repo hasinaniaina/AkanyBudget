@@ -1,6 +1,7 @@
 import { FieldsColors, FontSizes, PaddingBottom } from "@/constants/theme";
 import { Patrimoine } from "@/models/patrimoine";
-import { insertCompte } from "@/services/compte";
+import { insertCompte, updateCompte } from "@/services/compte";
+import { getAllOperation } from "@/services/operation";
 import {
   getAllPatrimoine,
   insertPatrimoine,
@@ -50,7 +51,7 @@ const formatAr = (value: number): string => {
 };
 
 export default function InitialBalanceScreen() {
-  const patrimoine: Patrimoine[] = getAllPatrimoine();
+  const patrimoinesInputData: Patrimoine[] = getAllPatrimoine();
 
   const initBalances: InitialBalances = {
     cash: { wallet: "", chestPiggyBank: "" },
@@ -68,52 +69,52 @@ export default function InitialBalanceScreen() {
   type BalanceSection = keyof InitialBalances; // "cash" | "bank" | "mobileMoney"
   type BalanceField<S extends BalanceSection> = keyof InitialBalances[S];
 
-  if (patrimoine.length > 0) {
-    patrimoine.map((patrimoine) => {
-      const namePatrimoineSplited = patrimoine.name.split("_");
+  if (patrimoinesInputData.length > 0) {
+    patrimoinesInputData.map((patrimoineData) => {
+      const namePatrimoineSplited = patrimoineData.name.split("_");
       if (
         namePatrimoineSplited[0] == "cash" &&
         namePatrimoineSplited[1] == "wallet"
       ) {
-        initBalances.cash.wallet = patrimoine.amount;
+        initBalances.cash.wallet = patrimoineData.amount;
       }
 
       if (
         namePatrimoineSplited[0] == "cash" &&
         namePatrimoineSplited[1] == "chestPiggyBank"
       ) {
-        initBalances.cash.chestPiggyBank = patrimoine.amount;
+        initBalances.cash.chestPiggyBank = patrimoineData.amount;
       }
 
       if (
         namePatrimoineSplited[0] == "bank" &&
         namePatrimoineSplited[1] == "checkingAccount"
       ) {
-        initBalances.bank.checkingAccount = patrimoine.amount;
+        initBalances.bank.checkingAccount = patrimoineData.amount;
       }
       if (
         namePatrimoineSplited[0] == "bank" &&
         namePatrimoineSplited[1] == "savings"
       ) {
-        initBalances.bank.savings = patrimoine.amount;
+        initBalances.bank.savings = patrimoineData.amount;
       }
       if (
         namePatrimoineSplited[0] == "mobileMoney" &&
         namePatrimoineSplited[1] == "mvola"
       ) {
-        initBalances.mobileMoney.mvola = patrimoine.amount;
+        initBalances.mobileMoney.mvola = patrimoineData.amount;
       }
       if (
         namePatrimoineSplited[0] == "mobileMoney" &&
         namePatrimoineSplited[1] == "airtelMoney"
       ) {
-        initBalances.mobileMoney.airtelMoney = patrimoine.amount;
+        initBalances.mobileMoney.airtelMoney = patrimoineData.amount;
       }
       if (
         namePatrimoineSplited[0] == "mobileMoney" &&
         namePatrimoineSplited[1] == "orangeMoney"
       ) {
-        initBalances.mobileMoney.orangeMoney = patrimoine.amount;
+        initBalances.mobileMoney.orangeMoney = patrimoineData.amount;
       }
     });
   }
@@ -156,10 +157,11 @@ export default function InitialBalanceScreen() {
 
   const saveBalance = (balances: InitialBalances) => {
     const allPatrimoine = getAllPatrimoine() || [];
-    const patrimoines: Patrimoine[] =
-      allPatrimoine.length > 0 ? allPatrimoine : [];
+    let dataForCompte = allPatrimoine || [];
+    const operations = getAllOperation() || [];
+    const initPatrimoines: Patrimoine[] = [];
 
-    // display cash or bank or mobileMoney
+    // display index "cash" or "bank" or "mobileMoney"
     const sectionKeys = Object.keys(balances) as BalanceSection[];
     const currentUserId = getIdCurrentUser();
 
@@ -169,46 +171,117 @@ export default function InitialBalanceScreen() {
       >[];
 
       for (const field of fieldKeys) {
-        if (patrimoines.length == 0) {
-          patrimoines.push({
+        // si on a pas encore inscrit de partrimoines
+        if (allPatrimoine.length == 0) {
+          initPatrimoines.push({
             id: generateId(),
             id_user: currentUserId!,
             name: (section + "_" + field)!,
-            amount: balances[section][field],
+            amount:
+              balances[section][field] == ""
+                ? String(0)
+                : balances[section][field],
           });
-        } else {
-          const index = patrimoines.findIndex(
+        }
+
+        // si on a déjà inscrit le montant des patrimoines
+        if (allPatrimoine.length > 0) {
+          const index = allPatrimoine.findIndex(
             (item) => item.name === section + "_" + field,
           );
-          patrimoines[index].amount = balances[section][field];
+          allPatrimoine[index].amount = balances[section][field];
+
+          // Calcul des montants du patrimoine si pas d'operation
+          if (operations.length == 0) {
+            dataForCompte = allPatrimoine;
+          }
+
+          // Calcul des montants ajouter ou soustrait à la table compte
+          if (operations.length > 0) {
+            operations.map((operation) => {
+              let amountCalculated = 0;
+
+              if (dataForCompte[index].id == operation.id_compte) {
+                if (operation.type_operation == "income") {
+                  amountCalculated += Number(operation.amount);
+
+                  dataForCompte[index].amount = String(
+                    Number(dataForCompte[index].amount) +
+                      Number(amountCalculated),
+                  );
+                }
+
+                if (operation.type_operation == "spent") {
+                  amountCalculated += Number(operation.amount);
+
+                  dataForCompte[index].amount = String(
+                    Number(dataForCompte[index].amount) -
+                      Number(amountCalculated),
+                  );
+                }
+              }
+
+              if (dataForCompte[index].id == operation.from_transfert) {
+                amountCalculated += Number(operation.amount);
+
+                dataForCompte[index].amount = String(
+                  Number(dataForCompte[index].amount) -
+                    Number(amountCalculated),
+                );
+              }
+
+              if (dataForCompte[index].id == operation.to_transfert) {
+                amountCalculated += Number(operation.amount);
+
+                dataForCompte[index].amount = String(
+                  Number(dataForCompte[index].amount) +
+                    Number(amountCalculated),
+                );
+              }
+            });
+          }
         }
       }
     }
 
     if (allPatrimoine.length > 0) {
-      patrimoines.map((patrimoine) => {
-        const updated = updatePatrimoine(patrimoine);
+      let compteUpdated = false;
 
-        if (updated) {
-          Toast.show({
-            type: "success",
-            text1: "Modification réussi",
-            text2: "La modification du compte à été réussi.",
-          });
-
-          setTimeout(() => {
-            router.push("/(tabs)/(dashboard)/compte");
-          }, 500);
-        } else {
-          Toast.show({
-            type: "error",
-            text1: "Modification Invalide",
-            text2: "Problème de modification du compte.",
-          });
-        }
+      dataForCompte.map((compte) => {
+        compteUpdated = updateCompte(compte);
       });
+
+      if (compteUpdated) {
+        allPatrimoine.map((patrimoine) => {
+          const patrimoineUpdated = updatePatrimoine(patrimoine);
+
+          if (patrimoineUpdated) {
+            Toast.show({
+              type: "success",
+              text1: "Modification réussi",
+              text2: "La modification du compte à été réussi.",
+            });
+
+            setTimeout(() => {
+              router.push("/(tabs)/(dashboard)/compte");
+            }, 500);
+          } else {
+            Toast.show({
+              type: "error",
+              text1: "Modification Invalide",
+              text2: "Problème de modification du patrimoine.",
+            });
+          }
+        });
+      } else {
+        Toast.show({
+          type: "error",
+          text1: "Modification Invalide",
+          text2: "Problème de modification du compte.",
+        });
+      }
     } else {
-      patrimoines.map((patrimoine) => {
+      initPatrimoines.map((patrimoine) => {
         const insertedCompte = insertCompte(patrimoine);
         const insertedPatrimoine = insertPatrimoine(patrimoine);
 

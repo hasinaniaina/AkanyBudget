@@ -792,6 +792,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   addText: {
+    fontSize: FontSizes.small,
     color: "#FFF",
     fontWeight: "500",
   },
