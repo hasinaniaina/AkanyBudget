@@ -131,7 +131,7 @@ export default function OperationsScreen() {
           activeOpacity={0.85}
           onPress={() => {
             openNewOperationModal();
-            setOperationType(activeTab);
+            setOperationType(activeTab == "all" ? "spent" : activeTab);
           }}
         >
           <Ionicons name="add" size={24} color="#FFFFFF" />

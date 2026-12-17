@@ -9,8 +9,7 @@ import { useStore } from "@/hooks/useStore";
 SplashScreen.preventAutoHideAsync();
 
 export default function TabLayout() {
-  const { isModalNewOperationOpen, closeNewOperationModal, operationType } =
-    useStore();
+  const { isModalNewOperationOpen, closeNewOperationModal } = useStore();
   const colorScheme = useColorScheme();
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
@@ -18,7 +17,6 @@ export default function TabLayout() {
       <AddOperationModal
         visible={isModalNewOperationOpen}
         onClose={closeNewOperationModal}
-        operationType={operationType}
       />
     </ThemeProvider>
   );
